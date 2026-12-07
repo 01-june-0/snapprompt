@@ -10,7 +10,7 @@ import { ensureSchema, recordUsage, addInsertion, getSettings, setSettings, getP
 import { uuid } from '@shared/id';
 import { onMessage } from '@shared/messaging';
 import { setLocale, t } from '@shared/i18n';
-import type { Message, MessageResponse, PopupMode } from '@shared/types';
+import type { InsertResponse, Message, PopupMode, ResponseFor } from '@shared/types';
 
 const CTX_SAVE = 'snapprompt-save-selection';
 const CTX_OPEN = 'snapprompt-open-picker';
@@ -129,7 +129,7 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
 onMessage((msg: Message, sender) => {
   switch (msg.type) {
     case 'INSERT_INTO_TAB':
-      return insertIntoTab(msg.promptId);
+      return insertIntoTab(msg.promptId, msg.windowId);
     case 'PROMPT_USED': {
       const { promptId, text, values, host } = msg;
       const work = recordUsage(promptId).then(async () => {
@@ -165,11 +165,11 @@ onMessage((msg: Message, sender) => {
 
 /* ---------- helpers ---------- */
 
-async function insertIntoTab(promptId: string): Promise<MessageResponse> {
-  // The detached prompt UI is itself a popup window. Target a normal browser window.
-  const targetWindow = await chrome.windows.getLastFocused({ windowTypes: ['normal'] });
-  if (targetWindow.id === undefined) return { ok: false, error: 'no browser window' };
-  const [tab] = await chrome.tabs.query({ active: true, windowId: targetWindow.id });
+async function insertIntoTab(promptId: string, windowId?: number): Promise<InsertResponse> {
+  // The side panel supplies its owning window. Other modes target a normal window.
+  const targetWindowId = windowId ?? (await chrome.windows.getLastFocused({ windowTypes: ['normal'] })).id;
+  if (targetWindowId === undefined) return { ok: false, error: 'no browser window' };
+  const [tab] = await chrome.tabs.query({ active: true, windowId: targetWindowId });
   if (tab?.id === undefined) return { ok: false, error: 'no active tab' };
   if (!(await ensureContentScript(tab.id))) {
     return { ok: false, error: 'content script unavailable' };
@@ -178,7 +178,7 @@ async function insertIntoTab(promptId: string): Promise<MessageResponse> {
   return response ?? { ok: false, error: 'no response from content script' };
 }
 
-async function sendToTab(tabId: number, msg: Message) {
+async function sendToTab<M extends Message>(tabId: number, msg: M): Promise<ResponseFor<M> | undefined> {
   try {
     return await chrome.tabs.sendMessage(tabId, msg);
   } catch {
@@ -187,8 +187,8 @@ async function sendToTab(tabId: number, msg: Message) {
 }
 
 async function pingTab(tabId: number): Promise<boolean> {
-  const pong = (await sendToTab(tabId, { type: 'PING' })) as { ok?: boolean } | undefined;
-  return !!pong?.ok;
+  const pong = await sendToTab(tabId, { type: 'PING' });
+  return pong?.ok ?? false;
 }
 
 /**

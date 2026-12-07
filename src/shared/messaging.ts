@@ -1,12 +1,13 @@
 /**
  * Thin typed wrapper over chrome.runtime messaging.
  */
-import type { Message, MessageResponse } from './types';
+import type { Message, MessageResponse, ResponseFor } from './types';
 import { StorageQuotaError, storageErrorKey } from './store';
 
-export async function sendToBackground(msg: Message): Promise<MessageResponse> {
+export async function sendToBackground<M extends Message>(msg: M): Promise<ResponseFor<M>> {
   try {
-    return (await chrome.runtime.sendMessage(msg)) as MessageResponse;
+    const response = (await chrome.runtime.sendMessage(msg)) as ResponseFor<M> | undefined;
+    return response ?? { ok: false, error: 'no response from background' };
   } catch (e) {
     return { ok: false, error: String(e) };
   }

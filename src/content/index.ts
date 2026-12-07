@@ -138,8 +138,7 @@ onMessage((msg) => {
       return { ok: true };
     case 'INSERT_PROMPT':
       ensureMounted();
-      void insertPromptById(msg.promptId);
-      return { ok: true };
+      return insertPromptById(msg.promptId).then((data) => ({ ok: true, data }));
     case 'CAPTURE_AND_SAVE': {
       ensureMounted();
       const sel = window.getSelection()?.toString().trim() ?? '';

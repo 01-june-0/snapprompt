@@ -94,25 +94,29 @@ export function App() {
     return folders.find((f) => f.id === folderFilter)?.name ?? t('popup.allFolders');
   }, [folderFilter, folders]);
 
-  async function doCopy(p: Prompt) {
+  async function doCopy(p: Prompt, successKey: 'popup.toast.copied' | 'popup.toast.insertFallback' = 'popup.toast.copied') {
     const text = assemblePrompt(p, {});
-    await navigator.clipboard.writeText(text);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      flash(t('popup.toast.copyFailed'));
+      return;
+    }
+    const success = t(successKey);
+    flash(success);
     const res = await sendToBackground({ type: 'PROMPT_USED', promptId: p.id, text, values: {} });
     if (!res.ok) {
-      flash(t(res.error === 'common.storageFull' ? res.error : 'common.storageFailed'));
-      return false;
+      const usageError = t(res.error === 'common.storageFull' ? res.error : 'popup.toast.usageFailed');
+      flash(`${success} · ${usageError}`);
     }
-    flash(t('popup.toast.copied'));
-    return true;
   }
   async function doInsert(p: Prompt) {
-    // Ask the content script to insert into the page's last-focused editable.
-    // Works for textarea/input and contenteditable; on pages without a content
-    // script (chrome://, web store, etc.) it falls back to clipboard copy.
-    const res = await sendToBackground({ type: 'INSERT_INTO_TAB', promptId: p.id });
-    if (!res?.ok) {
-      if (await doCopy(p)) flash(t('popup.toast.insertFallback'));
-      return;
+    const windowId = CUR_MODE === 'panel' ? (await chrome.windows.getCurrent().catch(() => undefined))?.id : undefined;
+    const res = CUR_MODE === 'panel' && windowId === undefined
+      ? undefined
+      : await sendToBackground({ type: 'INSERT_INTO_TAB', promptId: p.id, windowId });
+    if (!res?.ok || (res.data !== 'inserted' && res.data !== 'modal-opened')) {
+      return doCopy(p, 'popup.toast.insertFallback');
     }
     // Toolbar popup is transient → close after insert. Side panel / detached
     // window stay open so the user can keep inserting multiple prompts.

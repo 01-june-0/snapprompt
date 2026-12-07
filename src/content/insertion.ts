@@ -50,20 +50,19 @@ export function isEditable(el: HTMLElement | null): boolean {
   return el.isContentEditable;
 }
 
-export async function insertText(text: string): Promise<InsertResult> {
+export function tryInsertText(text: string): boolean {
   const target = getTargetElement();
 
   if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT')) {
     insertIntoField(target as HTMLInputElement | HTMLTextAreaElement, text);
-    return 'inserted';
+    return true;
   }
 
-  if (target && target.isContentEditable) {
-    const ok = insertIntoContentEditable(target, text);
-    if (ok) return 'inserted';
-  }
+  return target?.isContentEditable ? insertIntoContentEditable(target, text) : false;
+}
 
-  // fallback
+export async function insertText(text: string): Promise<InsertResult> {
+  if (tryInsertText(text)) return 'inserted';
   await copyToClipboard(text);
   return 'clipboard';
 }

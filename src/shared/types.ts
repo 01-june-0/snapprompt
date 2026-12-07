@@ -228,12 +228,18 @@ export type Message =
   | { type: 'SAVE_SELECTION'; text: string; sourceUrl: string }
   | { type: 'CAPTURE_AND_SAVE' }
   | { type: 'INSERT_PROMPT'; promptId: string }
-  | { type: 'INSERT_INTO_TAB'; promptId: string }
+  | { type: 'INSERT_INTO_TAB'; promptId: string; windowId?: number }
   | { type: 'PROMPT_USED'; promptId: string; text?: string; values?: Record<string, string>; host?: string }
   | { type: 'OPEN_OPTIONS'; section?: string }
   | { type: 'SET_POPUP_MODE'; mode: PopupMode }
   | { type: 'PING' };
 
-export type MessageResponse =
-  | { ok: true; data?: unknown }
-  | { ok: false; error: string };
+type MessageError = { ok: false; error: string };
+
+export type MessageResponse = { ok: true; data?: unknown } | MessageError;
+
+export type PromptInsertOutcome = 'inserted' | 'modal-opened' | 'needs-copy';
+export type InsertResponse = { ok: true; data: PromptInsertOutcome } | MessageError;
+
+export type ResponseFor<M extends Message> =
+  M['type'] extends 'INSERT_PROMPT' | 'INSERT_INTO_TAB' ? InsertResponse : MessageResponse;

@@ -1,14 +1,14 @@
 /** Content-script overlay UI: picker, variable modal, save modal, toast. */
 import { useEffect, useRef, useState, useMemo } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import type { Prompt, Folder, Variable, ImageParam } from '@shared/types';
+import type { Prompt, Folder, Variable, ImageParam, PromptInsertOutcome } from '@shared/types';
 import { getPrompts, getFolders, upsertPrompt, getSettings, getInsertions, storageErrorKey } from '@shared/store';
 import { search, rankForPicker } from '@shared/search';
 import { extractVariables, mergeVariables, applyConditionals } from '@shared/variables';
 import { assemblePrompt, variableSource, isGenerative, renderReferences, renderParams } from '@shared/assemble';
 import { flattenTree } from '@shared/folders';
 import { firstLine } from '@shared/text';
-import { insertText, copyToClipboard, captureActiveElement } from './insertion';
+import { insertText, tryInsertText, copyToClipboard, captureActiveElement, getTargetElement } from './insertion';
 import { sendToBackground } from '@shared/messaging';
 import { t } from '@shared/i18n';
 import { uuid } from '@shared/id';
@@ -50,18 +50,19 @@ function close() {
   view.value = { kind: 'none' };
 }
 
-/**
- * Resolve a prompt: if it has variables, open the variable modal; otherwise
- * insert (or copy) immediately. Shared by the picker and the popup's Insert.
- */
-export async function applyPrompt(prompt: Prompt, mode: 'insert' | 'copy') {
+function openPromptModal(prompt: Prompt, mode: 'insert' | 'copy'): boolean {
   const vars = extractVariables(variableSource(prompt));
   // Open the options modal when there are variables, or always for image/video
   // prompts (so parameters/negative can be toggled before insert).
   if (vars.length > 0 || isGenerative(prompt)) {
     view.value = { kind: 'variables', prompt, mode };
-    return;
+    return true;
   }
+  return false;
+}
+
+export async function applyPrompt(prompt: Prompt, mode: 'insert' | 'copy') {
+  if (openPromptModal(prompt, mode)) return;
   const text = assemblePrompt(prompt, {});
   if (mode === 'insert') {
     const res = await insertText(text);
@@ -75,11 +76,23 @@ export async function applyPrompt(prompt: Prompt, mode: 'insert' | 'copy') {
 }
 
 /** Entry point used by the popup: insert a specific prompt by id. */
-export async function insertPromptById(promptId: string) {
-  const prompts = await getPrompts();
-  const p = prompts.find((x) => x.id === promptId);
-  if (!p) return;
-  await applyPrompt(p, 'insert');
+export async function insertPromptById(promptId: string): Promise<PromptInsertOutcome> {
+  let text: string;
+  try {
+    const prompts = await getPrompts();
+    const prompt = prompts.find((p) => p.id === promptId);
+    if (!prompt || !getTargetElement()) return 'needs-copy';
+    if (openPromptModal(prompt, 'insert')) return 'modal-opened';
+    text = assemblePrompt(prompt, {});
+    if (!tryInsertText(text)) return 'needs-copy';
+  } catch {
+    return 'needs-copy';
+  }
+
+  showToast(t('content.toast.inserted'));
+  close();
+  void logUsage(promptId, text, {});
+  return 'inserted';
 }
 
 /* ---------------- icons ---------------- */
