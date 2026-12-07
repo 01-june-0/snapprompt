@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { countImportConflicts, importBackup, normalizePrompt } from '@shared/backup';
-import { getFolders, getPrompts, getSettings, updateLibrary } from '@shared/store';
+import { buildBackup, countImportConflicts, importBackup, normalizePrompt } from '@shared/backup';
+import { getFolders, getPrompts, getSettings } from '@shared/store';
 import { DEFAULT_ALLOWED_HOSTS, SCHEMA_VERSION, STORAGE_KEYS } from '@shared/types';
+import { installChromeStorage } from './helpers/chromeStorage';
 
 const basePrompt = { id: 'p', title: 'Prompt', body: 'Hello' };
 
@@ -71,22 +72,16 @@ describe('normalizePrompt', () => {
 });
 
 describe('importBackup', () => {
-  let storage: Record<string, unknown>;
+  let local: ReturnType<typeof installChromeStorage>['local'];
   const sendMessage = vi.fn(async (_message: unknown) => ({ ok: true }));
 
   beforeEach(() => {
-    storage = { [STORAGE_KEYS.meta]: { schemaVersion: SCHEMA_VERSION } };
     sendMessage.mockClear();
-    vi.stubGlobal('chrome', {
-      storage: {
-        local: {
-          get: async (keys: string | string[]) =>
-            Object.fromEntries([keys].flat().map((key) => [key, storage[key]])),
-          set: async (patch: Record<string, unknown>) => { Object.assign(storage, patch); },
-        },
-      },
+    const mock = installChromeStorage({
+      initial: { [STORAGE_KEYS.meta]: { schemaVersion: SCHEMA_VERSION } },
       runtime: { sendMessage },
     });
+    local = mock.local;
   });
 
   afterEach(() => vi.unstubAllGlobals());
@@ -95,11 +90,13 @@ describe('importBackup', () => {
     const foreign = { app: 'another-app', prompts: [basePrompt] };
     expect(() => countImportConflicts(foreign, new Set(['p']))).toThrow('opt.backup.invalidFile');
     await expect(importBackup(foreign, 'skip')).rejects.toMatchObject({ key: 'opt.backup.invalidFile' });
-    expect(storage[STORAGE_KEYS.prompts]).toBeUndefined();
+    expect(local.set).not.toHaveBeenCalled();
   });
 
   it('drops malformed entries, repairs cycles and dangling links, and preserves existing folders', async () => {
-    storage[STORAGE_KEYS.folders] = [{ id: 'local', name: 'Local', parentId: 'bridge', createdAt: 1, order: 0 }];
+    await local.set({
+      [STORAGE_KEYS.folders]: [{ id: 'local', name: 'Local', parentId: 'bridge', createdAt: 1, order: 0 }],
+    });
     const result = await importBackup({
       app: 'snapprompt',
       folders: [
@@ -131,7 +128,7 @@ describe('importBackup', () => {
     const file = { app: 'snapprompt', prompts };
     expect(countImportConflicts(file, new Set(['0', '10000']))).toBe(1);
     expect(await importBackup(file, 'skip')).toEqual({ added: 10_000, overwritten: 0, skipped: 0, invalid: 2 });
-    expect(storage[STORAGE_KEYS.prompts]).toHaveLength(10_000);
+    expect((await local.get(STORAGE_KEYS.prompts))[STORAGE_KEYS.prompts]).toHaveLength(10_000);
   });
 
   it('caps folder processing and clears links to folders beyond the limit', async () => {
@@ -185,7 +182,7 @@ describe('importBackup', () => {
     expect(sendMessage).toHaveBeenCalledTimes(1);
   });
 
-  it('stores numeric usage only for prompts in the resulting library', async () => {
+  it('stores valid imported usage separately and includes it in exported backups', async () => {
     await importBackup({
       app: 'snapprompt',
       prompts: [
@@ -194,11 +191,16 @@ describe('importBackup', () => {
         { id: 'dropped', useCount: 99, lastUsedAt: 100 },
       ],
     }, 'skip');
-    expect(storage[STORAGE_KEYS.usage]).toEqual({ p: { count: 3, lastUsedAt: 100 } });
-    await updateLibrary(({ prompts }) => ({
-      prompts,
-      importedUsage: [{ ...prompts[0], id: 'unknown' }],
-    }));
-    expect(storage[STORAGE_KEYS.usage]).toEqual({ p: { count: 3, lastUsedAt: 100 } });
+    expect(local.set).toHaveBeenCalledTimes(1);
+    const stored = await local.get([STORAGE_KEYS.usage, STORAGE_KEYS.prompts]);
+    expect(stored[STORAGE_KEYS.usage]).toEqual({ p: { count: 3, lastUsedAt: 100 } });
+    for (const prompt of stored[STORAGE_KEYS.prompts] as unknown[]) {
+      expect(prompt).not.toHaveProperty('useCount');
+      expect(prompt).not.toHaveProperty('lastUsedAt');
+    }
+    expect((await buildBackup()).prompts).toMatchObject([
+      { id: 'p', useCount: 3, lastUsedAt: 100 },
+      { id: 'wrong', useCount: 0, lastUsedAt: null },
+    ]);
   });
 });
