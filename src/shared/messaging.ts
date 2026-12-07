@@ -1,21 +1,11 @@
 /**
- * Thin typed wrapper over chrome.runtime / tabs messaging.
+ * Thin typed wrapper over chrome.runtime messaging.
  */
 import type { Message, MessageResponse } from './types';
 
 export async function sendToBackground(msg: Message): Promise<MessageResponse> {
   try {
     return (await chrome.runtime.sendMessage(msg)) as MessageResponse;
-  } catch (e) {
-    return { ok: false, error: String(e) };
-  }
-}
-
-export async function sendToActiveTab(msg: Message): Promise<MessageResponse> {
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id) return { ok: false, error: 'no active tab' };
-    return (await chrome.tabs.sendMessage(tab.id, msg)) as MessageResponse;
   } catch (e) {
     return { ok: false, error: String(e) };
   }
