@@ -73,7 +73,7 @@ export function extractVariables(body: string): Variable[] {
 }
 
 /** Merge fresh extraction with existing vars, preserving lastValue. */
-export function mergeVariables(body: string, existing: Variable[]): Variable[] {
+export function mergeVariables(body: string, existing: Pick<Variable, 'name' | 'lastValue'>[]): Variable[] {
   const fresh = extractVariables(body);
   const byName = new Map(existing.map((v) => [v.name, v]));
   return fresh.map((v) => {
@@ -114,7 +114,5 @@ export function substitute(
 
 /** Whether a body contains any variables or conditional blocks. */
 export function hasVariables(body: string): boolean {
-  VAR_RE.lastIndex = 0;
-  IF_RE.lastIndex = 0;
-  return VAR_RE.test(body) || IF_RE.test(body);
+  return body.search(VAR_RE) !== -1 || body.search(IF_RE) !== -1;
 }

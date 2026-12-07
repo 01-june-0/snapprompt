@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Settings, Prompt, Folder, ThemePref, LanguagePref, Snapshot, BackupFile, InsertionRecord } from '@shared/types';
+import type { Settings, Prompt, Folder, ThemePref, LanguagePref, Snapshot, InsertionRecord } from '@shared/types';
 import { DEFAULT_ALLOWED_HOSTS } from '@shared/types';
 import {
   getSettings, setSettings, getPrompts, setPrompts, getFolders, setFolders,
-  getSnapshots, restoreSnapshot, subscribe, updateLibrary, StorageQuotaError, storageErrorKey, type SettingsUpdate,
+  getSnapshots, restoreSnapshot, subscribe, updateLibrary, storageErrorKey, type SettingsUpdate,
   contentChanged, pushVersion, makeVersion, getInsertions, clearInsertions,
 } from '@shared/store';
 import { applyTheme } from '@shared/theme';
-import { buildBackup, downloadBackup, importBackup, type ImportStrategy } from '@shared/backup';
+import {
+  BackupImportError, buildBackup, countImportConflicts, downloadBackup, importBackup, MAX_BACKUP_BYTES,
+  type ImportStrategy,
+} from '@shared/backup';
 import { flattenTree, wouldCycle, folderPath } from '@shared/folders';
 import { search } from '@shared/search';
 import { extractVariables } from '@shared/variables';
-import { STARTER_PACKS, buildPack, type StarterPack } from '@shared/starterpacks';
+import { STARTER_PACKS, buildPack, hasStarterPack, type StarterPack } from '@shared/starterpacks';
 import { t, dateLocale } from '@shared/i18n';
 import { uuid } from '@shared/id';
 import { PromptOptionsEditor, type ImageOptionsValue } from '@/components/PromptOptionsEditor';
@@ -55,7 +58,7 @@ export function Options() {
   }
   async function addStarterPack(pack: StarterPack) {
     const folderName = t('pack.' + pack.id);
-    if (folders.some((f) => f.name === folderName) && !confirm(t('opt.packs.dupConfirm', [folderName]))) return;
+    if (hasStarterPack(folders, pack.id) && !confirm(t('opt.packs.dupConfirm', [folderName]))) return;
     const { folder, prompts: ps } = buildPack(pack, folderName);
     const saved = await save(updateLibrary((current) => ({
       folders: [...current.folders, folder],
@@ -162,7 +165,7 @@ function General({ settings, patch, folders, addPack }: { settings: Settings; pa
         <div class="op-setting-hint" style="margin-bottom:10px">{t('opt.packs.hint')}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           {STARTER_PACKS.map((p) => {
-            const added = folders.some((f) => f.name === t('pack.' + p.id));
+            const added = hasStarterPack(folders, p.id);
             return (
               <button
                 class="op-btn secondary sm"
@@ -606,7 +609,7 @@ function Tags({ prompts, onChange }: { prompts: Prompt[]; onChange: (p: (current
 /* ---------- Backup ---------- */
 function Backup({ settings, patch, flash, onRestore }: { settings: Settings; patch: (p: Partial<Settings>) => Promise<boolean>; flash: (m: string) => void; onRestore: () => void }) {
   const [snapshots, setSnaps] = useState<Snapshot[]>([]);
-  const [pending, setPending] = useState<{ file: BackupFile; conflicts: number } | null>(null);
+  const [pending, setPending] = useState<{ file: unknown; conflicts: number } | null>(null);
   useEffect(() => { getSnapshots().then(setSnaps); }, []);
 
   async function doExport() {
@@ -618,23 +621,29 @@ function Backup({ settings, patch, flash, onRestore }: { settings: Settings; pat
     const file = input.files?.[0];
     if (!file) return;
     input.value = ''; // allow re-importing the same file
+    setPending(null);
     try {
-      const data = JSON.parse(await file.text()) as BackupFile;
+      if (file.size > MAX_BACKUP_BYTES) throw new BackupImportError('opt.backup.fileTooLarge');
+      const data: unknown = JSON.parse(await file.text());
       const current = await getPrompts();
-      const ids = new Set(current.map((p) => p.id));
-      const conflicts = (data.prompts ?? []).filter((p) => ids.has(p.id)).length;
+      const conflicts = countImportConflicts(data, new Set(current.map((p) => p.id)));
       if (conflicts === 0) await runImport(data, 'skip');
       else setPending({ file: data, conflicts });
-    } catch (err) { flash(t('opt.backup.toast.importFail', [String(err)])); }
+    } catch (error) { flashImportError(error); }
   }
-  async function runImport(file: BackupFile, strategy: ImportStrategy) {
+  function flashImportError(error: unknown) {
+    const key = error instanceof BackupImportError ? error.key
+      : error instanceof SyntaxError ? 'opt.backup.invalidFile' : storageErrorKey(error);
+    flash(t(key));
+  }
+  async function runImport(file: unknown, strategy: ImportStrategy) {
     try {
       const res = await importBackup(file, strategy);
-      flash(t('opt.backup.toast.imported', [res.added, res.overwritten, res.skipped]));
+      flash(t('opt.backup.toast.imported', [res.added, res.overwritten, res.skipped, res.invalid]));
       onRestore();
       setPending(null);
-    } catch (err) {
-      flash(err instanceof StorageQuotaError ? t(storageErrorKey(err)) : t('opt.backup.toast.importFail', [String(err)]));
+    } catch (error) {
+      flashImportError(error);
     }
   }
   async function restore(s: Snapshot) {

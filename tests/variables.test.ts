@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   applyConditionals,
   extractVariables,
@@ -6,9 +6,6 @@ import {
   mergeVariables,
   substitute,
 } from '@shared/variables';
-
-// Reset the shared regex cursors after exercising hasVariables.
-afterEach(() => { hasVariables(''); });
 
 describe('extractVariables', () => {
   it('extracts unique Korean, hiragana, katakana, and Han names in order', () => {
@@ -90,13 +87,13 @@ describe('hasVariables', () => {
     expect(hasVariables(body)).toBe(true);
   });
 
-  it.fails('allows extraction of the first token after detection', () => {
+  it('allows extraction of the first token after detection', () => {
     const body = '{{name}} {{other}}';
     hasVariables(body);
     expect(extractVariables(body).map(({ name }) => name)).toEqual(['name', 'other']);
   });
 
-  it.fails('allows extraction of the first implicit boolean after detection', () => {
+  it('allows extraction of the first implicit boolean after detection', () => {
     const body = '{{#if show}}one{{/if}} {{#if more}}two{{/if}}';
     hasVariables(body);
     expect(extractVariables(body).map(({ name }) => name)).toEqual(['show', 'more']);

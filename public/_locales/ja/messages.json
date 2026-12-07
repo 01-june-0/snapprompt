@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "SnapPrompt"
+  },
+  "appDescription": {
+    "message": "ウェブ閲覧中に見つけたLLMプロンプトをすばやく保存し、ワンクリックで再利用できます。"
+  }
+}

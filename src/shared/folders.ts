@@ -2,6 +2,7 @@
  * Folder hierarchy helpers (unlimited depth, see PRD §F6.1 / Q3).
  */
 import type { Folder } from './types';
+import { t } from './i18n';
 
 export interface FolderNode extends Folder {
   children: FolderNode[];
@@ -44,9 +45,9 @@ export function flattenTree(folders: Folder[]): FolderNode[] {
   return out;
 }
 
-/** Human-readable path, e.g. "코딩 / 리뷰". Null → "분류 없음". */
+/** Human-readable path. Null or missing IDs use the localized uncategorized label. */
 export function folderPath(folders: Folder[], id: string | null): string {
-  if (!id) return '분류 없음';
+  if (!id) return t('common.uncategorized');
   const byId = new Map(folders.map((f) => [f.id, f]));
   const parts: string[] = [];
   let cur = byId.get(id);
@@ -55,7 +56,7 @@ export function folderPath(folders: Folder[], id: string | null): string {
     parts.unshift(cur.name);
     cur = cur.parentId ? byId.get(cur.parentId) : undefined;
   }
-  return parts.join(' / ') || '분류 없음';
+  return parts.join(' / ') || t('common.uncategorized');
 }
 
 /** All descendant folder ids of `id` (exclusive of `id`). */
