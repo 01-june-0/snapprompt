@@ -150,6 +150,24 @@ export function setPrompts(update: Prompt[] | ((prompts: Prompt[]) => Prompt[]))
   return updateLibrary(({ prompts }) => ({ prompts: typeof update === 'function' ? update(prompts) : update }));
 }
 
+type PromptPatch = Partial<Omit<Prompt, 'id'>>;
+
+/** Apply a patch to an existing prompt under the storage lock. */
+export async function patchPrompt(id: string, patch: PromptPatch | ((current: Prompt) => PromptPatch)): Promise<boolean> {
+  let found = false;
+  await updateLibrary(({ prompts }) => {
+    const index = prompts.findIndex((p) => p.id === id);
+    if (index < 0) return {};
+    found = true;
+    const current = prompts[index];
+    const changes = typeof patch === 'function' ? patch(current) : patch;
+    if (changes === current || Object.keys(changes).length === 0) return {};
+    prompts[index] = { ...current, ...changes, id };
+    return { prompts };
+  });
+  return found;
+}
+
 export function upsertPrompt(prompt: Prompt): Promise<void> {
   return write(async () => {
     const entries = await area().get([STORAGE_KEYS.prompts, STORAGE_KEYS.meta]);

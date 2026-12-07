@@ -4,7 +4,7 @@ import { DEFAULT_ALLOWED_HOSTS } from '@shared/types';
 import {
   getSettings, setSettings, getPrompts, setPrompts, getFolders, setFolders,
   getSnapshots, restoreSnapshot, subscribe, updateLibrary, storageErrorKey, type SettingsUpdate,
-  contentChanged, pushVersion, makeVersion, getInsertions, clearInsertions,
+  patchPrompt, getInsertions, clearInsertions,
 } from '@shared/store';
 import { applyTheme } from '@shared/theme';
 import {
@@ -13,7 +13,7 @@ import {
 } from '@shared/backup';
 import { flattenTree, wouldCycle, folderPath } from '@shared/folders';
 import { search } from '@shared/search';
-import { extractVariables } from '@shared/variables';
+import { mergePromptEdit, promptDraft, promptEdits, type PromptEdits } from '@shared/prompt-edit';
 import { STARTER_PACKS, buildPack, hasStarterPack, type StarterPack } from '@shared/starterpacks';
 import { t, dateLocale } from '@shared/i18n';
 import { uuid } from '@shared/id';
@@ -338,10 +338,17 @@ function PromptsManager({
         prompt={editing}
         folders={folders}
         onCancel={() => setEditing(null)}
-        onSave={async (upd) => {
-          if (!await onChange((current) => current.map((p) => (p.id === upd.id ? upd : p)))) return;
-          setEditing(null);
-          flash(t('popup.toast.saved'));
+        onSave={async (edits) => {
+          try {
+            if (!await patchPrompt(editing.id, (current) => mergePromptEdit(current, edits, Date.now()))) {
+              flash(t('common.promptDeleted'));
+              return;
+            }
+            setEditing(null);
+            flash(t('popup.toast.saved'));
+          } catch (error) {
+            flash(t(storageErrorKey(error)));
+          }
         }}
         onDelete={async () => {
           if (!await onChange((current) => current.filter((p) => p.id !== editing.id))) return;
@@ -405,41 +412,19 @@ function OptPromptEditor({
   prompt, folders, onSave, onCancel, onDelete,
 }: {
   prompt: Prompt; folders: Folder[];
-  onSave: (p: Prompt) => void; onCancel: () => void; onDelete: () => void;
+  onSave: (edits: PromptEdits) => void; onCancel: () => void; onDelete: () => void;
 }) {
-  const [title, setTitle] = useState(prompt.title);
-  const [body, setBody] = useState(prompt.body);
-  const [folderId, setFolderId] = useState<string | null>(prompt.folderId);
-  const [tags, setTags] = useState(prompt.tags.join(', '));
-  const [memo, setMemo] = useState(prompt.memo ?? '');
-  const [img, setImg] = useState<ImageOptionsValue>({
-    kind: prompt.kind ?? 'general',
-    negativePrompt: prompt.negativePrompt ?? '',
-    negativeStyle: prompt.negativeStyle ?? 'label',
-    params: prompt.params ?? [],
-    references: prompt.references ?? [],
-  });
+  const opened = promptDraft(prompt);
+  const [title, setTitle] = useState(opened.title);
+  const [body, setBody] = useState(opened.body);
+  const [folderId, setFolderId] = useState(opened.folderId);
+  const [tags, setTags] = useState(opened.tags);
+  const [memo, setMemo] = useState(opened.memo);
+  const { kind, negativePrompt, negativeStyle, params, references } = opened;
+  const [img, setImg] = useState<ImageOptionsValue>({ kind, negativePrompt, negativeStyle, params, references });
 
   function save() {
-    const next: Prompt = {
-      ...prompt,
-      title: title.trim() || t('common.newPrompt'),
-      body,
-      folderId,
-      tags: tags.split(',').map((tg) => tg.trim().replace(/^#/, '')).filter(Boolean),
-      memo: memo.trim() || null,
-      variables: extractVariables(body + '\n' + img.negativePrompt),
-      kind: img.kind,
-      negativePrompt: img.negativePrompt.trim() || null,
-      negativeStyle: img.negativeStyle,
-      params: img.params,
-      references: img.references,
-      updatedAt: Date.now(),
-    };
-    if (contentChanged(prompt, next)) {
-      next.versions = pushVersion(prompt.versions, makeVersion(prompt, prompt.updatedAt));
-    }
-    onSave(next);
+    onSave(promptEdits({ ...opened, title, body, folderId, tags, memo, ...img }, t('common.newPrompt'), opened));
   }
   function del() {
     if (!confirm(t('popup.deleteConfirm'))) return;

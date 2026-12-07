@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Prompt, Folder, SortMode } from '@shared/types';
 import {
   getPrompts, setPrompts as persistPrompts, getFolders, upsertPrompt, deletePrompt, subscribe,
-  contentChanged, pushVersion, makeVersion, storageErrorKey,
+  patchPrompt, storageErrorKey,
 } from '@shared/store';
 import { search, sortPrompts } from '@shared/search';
 import { extractVariables } from '@shared/variables';
-import { assemblePrompt, isGenerative } from '@shared/assemble';
+import { assemblePrompt, isGenerative, variableSource } from '@shared/assemble';
+import { mergePromptEdit, promptDraft, promptEdits } from '@shared/prompt-edit';
 import { PromptOptionsEditor, type ImageOptionsValue } from '@/components/PromptOptionsEditor';
 import { PromptHistory } from '@/components/PromptHistory';
 import { sendToBackground } from '@shared/messaging';
@@ -123,8 +124,8 @@ export function App() {
     if (VIEW_MODE === null) window.close();
     else flash(t('popup.toast.inserted'));
   }
-  async function toggleFav(p: Prompt) {
-    await upsertPrompt({ ...p, favorite: !p.favorite, updatedAt: Date.now() }).catch(flashSaveError);
+  async function toggleFav(id: string) {
+    await patchPrompt(id, (current) => ({ favorite: !current.favorite, updatedAt: Date.now() })).catch(flashSaveError);
   }
 
   function toggleSelect(id: string) {
@@ -209,6 +210,7 @@ export function App() {
           onCancel={() => setScreen({ kind: 'list' })}
           onSaved={() => { setScreen({ kind: 'list' }); flash(t('popup.toast.saved')); }}
           onDeleted={() => { setScreen({ kind: 'list' }); flash(t('popup.toast.deleted')); }}
+          onMissing={() => flash(t('common.promptDeleted'))}
           onError={flashSaveError}
         />
         {toastView}
@@ -359,7 +361,7 @@ export function App() {
                   <button class={`pp-check${selected.has(p.id) ? ' on' : ''}`} title={t('popup.select')} onClick={(e) => { e.stopPropagation(); toggleSelect(p.id); }}>
                     {selected.has(p.id) && <CheckIcon />}
                   </button>
-                  <button class={`pp-fav${p.favorite ? '' : ' off'}`} onClick={(e) => { e.stopPropagation(); void toggleFav(p); }}>
+                  <button class={`pp-fav${p.favorite ? '' : ' off'}`} onClick={(e) => { e.stopPropagation(); void toggleFav(p.id); }}>
                     <StarIcon size={13} filled={p.favorite} />
                   </button>
                   {isGenerative(p) && <span class="pp-kind">{p.kind === 'video' ? '🎬' : '🖼'}</span>}
@@ -394,49 +396,42 @@ export function App() {
 
 /* ---------------- Editor ---------------- */
 function Editor({
-  prompt, isNew, folders, onCancel, onSaved, onDeleted, onError,
+  prompt, isNew, folders, onCancel, onSaved, onDeleted, onMissing, onError,
 }: {
   prompt: Prompt; isNew: boolean; folders: Folder[];
   onCancel: () => void; onSaved: () => void; onDeleted: () => void; onError: (error: unknown) => void;
+  onMissing: () => void;
 }) {
-  const [title, setTitle] = useState(prompt.title);
-  const [body, setBody] = useState(prompt.body);
-  const [folderId, setFolderId] = useState<string | null>(prompt.folderId);
-  const [tags, setTags] = useState(prompt.tags.join(', '));
-  const [memo, setMemo] = useState(prompt.memo ?? '');
+  const opened = promptDraft(prompt);
+  const [title, setTitle] = useState(opened.title);
+  const [body, setBody] = useState(opened.body);
+  const [folderId, setFolderId] = useState(opened.folderId);
+  const [tags, setTags] = useState(opened.tags);
+  const [memo, setMemo] = useState(opened.memo);
   const [preview, setPreview] = useState(false);
-  const [img, setImg] = useState<ImageOptionsValue>({
-    kind: prompt.kind ?? 'general',
-    negativePrompt: prompt.negativePrompt ?? '',
-    negativeStyle: prompt.negativeStyle ?? 'label',
-    params: prompt.params ?? [],
-    references: prompt.references ?? [],
-  });
+  const { kind, negativePrompt, negativeStyle, params, references } = opened;
+  const [img, setImg] = useState<ImageOptionsValue>({ kind, negativePrompt, negativeStyle, params, references });
   const vars = useMemo(() => extractVariables(body + '\n' + img.negativePrompt), [body, img.negativePrompt]);
 
   async function save() {
-    const now = Date.now();
-    const next: Prompt = {
-      ...prompt,
-      title: title.trim() || firstLine(body) || t('common.newPrompt'),
-      body,
-      folderId,
-      tags: tags.split(',').map((tag) => tag.trim().replace(/^#/, '')).filter(Boolean),
-      memo: memo.trim() || null,
-      variables: vars,
-      kind: img.kind,
-      negativePrompt: img.negativePrompt.trim() || null,
-      negativeStyle: img.negativeStyle,
-      params: img.params,
-      references: img.references,
-      updatedAt: now,
-      createdAt: isNew ? now : prompt.createdAt,
-    };
-    // Round D: snapshot the prior content when it actually changed.
-    if (!isNew && contentChanged(prompt, next)) {
-      next.versions = pushVersion(prompt.versions, makeVersion(prompt, prompt.updatedAt));
+    const edits = promptEdits(
+      { ...opened, title, body, folderId, tags, memo, ...img },
+      firstLine(body) || t('common.newPrompt'),
+      isNew ? undefined : opened,
+    );
+    try {
+      if (isNew) {
+        const now = Date.now();
+        const next = { ...prompt, ...edits, updatedAt: now, createdAt: now };
+        await upsertPrompt({ ...next, variables: extractVariables(variableSource(next)) });
+      } else if (!await patchPrompt(prompt.id, (current) => mergePromptEdit(current, edits, Date.now()))) {
+        onMissing();
+        return;
+      }
+      onSaved();
+    } catch (error) {
+      onError(error);
     }
-    await upsertPrompt(next).then(onSaved, onError);
   }
   async function remove() {
     if (!confirm(t('popup.deleteConfirm'))) return;

@@ -6,7 +6,7 @@
  * - install → onboarding, schema init
  * - periodic backup alarm (Phase 2 hook) + snapshots
  */
-import { ensureSchema, recordUsage, addInsertion, getSettings, setSettings, getPrompts, updateLibrary } from '@shared/store';
+import { ensureSchema, recordUsage, addInsertion, getSettings, setSettings, getPrompts, patchPrompt, updateLibrary } from '@shared/store';
 import { variableSource } from '@shared/assemble';
 import { uuid } from '@shared/id';
 import { onMessage } from '@shared/messaging';
@@ -133,8 +133,14 @@ onMessage((msg: Message, sender) => {
     case 'INSERT_INTO_TAB':
       return insertIntoTab(msg.promptId, msg.windowId);
     case 'PATCH_PROMPT':
+      if (!boundedString(msg.promptId, 1024) || !msg.promptId || !isPagePromptPatch(msg.patch)) {
+        return { ok: false as const, error: 'invalid PATCH_PROMPT payload' };
+      }
       return patchPagePrompt(msg.promptId, msg.patch).then(() => ({ ok: true as const }));
     case 'SAVE_PROMPT':
+      if (!isNewPagePrompt(msg.prompt)) {
+        return { ok: false as const, error: 'invalid SAVE_PROMPT payload' };
+      }
       return savePagePrompt(msg.prompt).then(() => ({ ok: true as const }));
     case 'PROMPT_USED': {
       const { promptId, text, values, host } = msg;
@@ -171,25 +177,60 @@ onMessage((msg: Message, sender) => {
 
 /* ---------- helpers ---------- */
 
-function patchPagePrompt(promptId: string, patch: PagePromptPatch): Promise<void> {
-  return updateLibrary(({ prompts }) => {
-    const index = prompts.findIndex((p) => p.id === promptId);
-    if (index < 0) return {};
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
-    const current = prompts[index];
+function boundedString(value: unknown, maxLength: number): value is string {
+  return typeof value === 'string' && value.length <= maxLength;
+}
+
+function nullableString(value: unknown, maxLength: number): boolean {
+  return value === null || boundedString(value, maxLength);
+}
+
+function isVariableValues(value: unknown): value is Record<string, string> {
+  if (!isRecord(value)) return false;
+  const entries = Object.entries(value);
+  if (entries.length > 256) return false;
+  let totalLength = 0;
+  return entries.every(([name, text]) => {
+    if (!name || name.length > 512 || !boundedString(text, 64 * 1024)) return false;
+    totalLength += name.length + text.length;
+    return totalLength <= 256 * 1024;
+  });
+}
+
+function isPagePromptPatch(value: unknown): value is PagePromptPatch {
+  if (!isRecord(value) || Object.keys(value).length !== 1) return false;
+  if (Object.hasOwn(value, 'rememberedValues')) return isVariableValues(value.rememberedValues);
+  const preset = value.preset;
+  return Object.hasOwn(value, 'preset') && isRecord(preset) && Object.keys(preset).length === 2
+    && boundedString(preset.name, 256) && preset.name.trim().length > 0 && isVariableValues(preset.values);
+}
+
+function isNewPagePrompt(value: unknown): value is NewPagePrompt {
+  return isRecord(value) && Object.keys(value).length === 6
+    && boundedString(value.title, 1024)
+    && boundedString(value.body, 256 * 1024)
+    && nullableString(value.folderId, 1024)
+    && Array.isArray(value.tags) && value.tags.length <= 128 && value.tags.every((tag) => boundedString(tag, 256))
+    && nullableString(value.memo, 16 * 1024)
+    && nullableString(value.sourceUrl, 16 * 1024);
+}
+
+function patchPagePrompt(promptId: string, patch: PagePromptPatch): Promise<boolean> {
+  return patchPrompt(promptId, (current) => {
     if ('rememberedValues' in patch) {
       const { rememberedValues } = patch;
       const variables = mergeVariables(variableSource(current), current.variables).map((variable) => {
         const value = Object.hasOwn(rememberedValues, variable.name) ? rememberedValues[variable.name] : undefined;
-        return typeof value === 'string' ? { ...variable, lastValue: value } : variable;
+        return value === undefined ? variable : { ...variable, lastValue: value };
       });
-      prompts[index] = { ...current, variables };
-    } else {
-      const { name, values } = patch.preset;
-      const presets = [...(current.presets ?? []).filter((preset) => preset.name !== name), { name, values }];
-      prompts[index] = { ...current, presets };
+      return { variables };
     }
-    return { prompts };
+    const { name, values } = patch.preset;
+    return { presets: [...(current.presets ?? []).filter((preset) => preset.name !== name), { name, values }] };
   });
 }
 

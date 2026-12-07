@@ -16,7 +16,7 @@ import { t } from '@shared/i18n';
 type View =
   | { kind: 'none' }
   | { kind: 'picker' }
-  | { kind: 'variables'; prompt: Prompt; mode: 'insert' | 'copy' }
+  | { kind: 'variables'; prompt: Prompt; mode: 'insert' | 'copy'; remember: boolean }
   | { kind: 'save'; text: string; sourceUrl: string };
 
 export const view = signal<View>({ kind: 'none' });
@@ -53,20 +53,22 @@ function close() {
   view.value = { kind: 'none' };
 }
 
-function openPromptModal(prompt: Prompt, mode: 'insert' | 'copy'): boolean {
+async function openPromptModal(prompt: Prompt, mode: 'insert' | 'copy'): Promise<boolean> {
   const vars = extractVariables(variableSource(prompt));
   // Open the options modal when there are variables, or always for image/video
   // prompts (so parameters/negative can be toggled before insert).
   if (vars.length > 0 || isGenerative(prompt)) {
     captureActiveElement();
-    view.value = { kind: 'variables', prompt, mode };
+    // Load remembered values before the modal accepts input.
+    const remember = await getSettings().then((s) => s.rememberVariableValues, () => false);
+    view.value = { kind: 'variables', prompt, mode, remember };
     return true;
   }
   return false;
 }
 
 export async function applyPrompt(prompt: Prompt, mode: 'insert' | 'copy') {
-  if (openPromptModal(prompt, mode)) return;
+  if (await openPromptModal(prompt, mode)) return;
   const text = assemblePrompt(prompt, {});
   if (mode === 'insert') {
     const res = await insertText(text);
@@ -86,7 +88,7 @@ export async function insertPromptById(promptId: string): Promise<PromptInsertOu
     const prompts = await getPrompts();
     const prompt = prompts.find((p) => p.id === promptId);
     if (!prompt || !getTargetElement()) return 'needs-copy';
-    if (openPromptModal(prompt, 'insert')) return 'modal-opened';
+    if (await openPromptModal(prompt, 'insert')) return 'modal-opened';
     text = assemblePrompt(prompt, {});
     if (!tryInsertText(text)) return 'needs-copy';
   } catch {
@@ -120,7 +122,7 @@ export function ContentApp() {
     <div class="sp-root">
       {v.kind === 'picker' && <Picker />}
       {v.kind === 'variables' && (
-        <VariableModal prompt={v.prompt} mode={v.mode} />
+        <VariableModal prompt={v.prompt} mode={v.mode} remember={v.remember} />
       )}
       {v.kind === 'save' && <SaveModal text={v.text} sourceUrl={v.sourceUrl} />}
       {v.kind === 'none' && floatingEnabled.value && floatingTarget.value && (
@@ -242,14 +244,13 @@ function Picker() {
 }
 
 /* ---------------- Variable modal ---------------- */
-function VariableModal({ prompt, mode }: { prompt: Prompt; mode: 'insert' | 'copy' }) {
+function VariableModal({ prompt, mode, remember }: { prompt: Prompt; mode: 'insert' | 'copy'; remember: boolean }) {
   // Merge fresh extraction with the prompt's stored variables to keep lastValue.
   // Variables come from the body + negative prompt combined.
   const vars = useMemo(() => mergeVariables(variableSource(prompt), prompt.variables), [prompt]);
-  const [remember, setRemember] = useState(false);
   const [values, setValues] = useState<Record<string, string>>(() => {
     const init: Record<string, string> = {};
-    for (const v of vars) init[v.name] = v.defaultValue ?? '';
+    for (const v of vars) init[v.name] = (remember && v.lastValue) || v.defaultValue || '';
     return init;
   });
   const [presets, setPresets] = useState(prompt.presets ?? []);
@@ -281,18 +282,6 @@ function VariableModal({ prompt, mode }: { prompt: Prompt; mode: 'insert' | 'cop
   }
 
   useEffect(() => {
-    getSettings().then((s) => {
-      setRemember(s.rememberVariableValues);
-      if (s.rememberVariableValues) {
-        setValues((prev) => {
-          const next = { ...prev };
-          for (const v of vars) {
-            if (v.lastValue != null && v.lastValue !== '') next[v.name] = v.lastValue;
-          }
-          return next;
-        });
-      }
-    });
     // recent fill-sets for this prompt (last 3 distinct), from the insertion log
     if (vars.length > 0) {
       getInsertions().then((list) => {

@@ -293,9 +293,7 @@ test.describe('A3: Storage Robustness (Quota, Concurrency Race, Migration)', () 
     expect(finalRace?.body).toBe(`edit-round-${ROUNDS}`);
   });
 
-  // Known residual: content-script upsertPrompt() runs in https://chatgpt.com origin, so
-  // navigator.locks.request('snapprompt:storage') is skipped (store.ts:58-60) and races chrome-extension:// writes.
-  test.fail('2b. Known residual: content-script VariableModal remember-values racing Options edit loses edits', async ({ ext }) => {
+  test('2b. Race: content-script remember-values and Options edit both persist', async ({ ext }) => {
     const now = Date.now();
     await ext.writeStorage({
       'snapprompt:settings': {
@@ -350,7 +348,7 @@ test.describe('A3: Storage Robustness (Quota, Concurrency Race, Migration)', () 
       await options.locator('.op-list .op-row button').first().click();
       await options.locator('.op-card textarea').first().fill(`opt-${r} {{who}}`);
 
-      // Fire content-script remember-values write concurrently with Options setPrompts write
+      // Fire the content-script remember-values and Options edit writes concurrently.
       await Promise.all([
         modal.locator('.sp-modal-foot button.sp-btn.primary').click(),
         options.locator('.op-card button.op-btn.primary').click(),
@@ -369,14 +367,12 @@ test.describe('A3: Storage Robustness (Quota, Concurrency Race, Migration)', () 
       if (p.variables?.[0]?.lastValue !== `var-${r}`) lostRememberedVars++;
     }
 
-    console.log(`[A3.2 content-script residual] rounds=${ROUNDS} lostOptionsEdits=${lostOptionsEdits} lostRememberedVars=${lostRememberedVars}`);
+    console.log(`[A3.2 content-script race] rounds=${ROUNDS} lostOptionsEdits=${lostOptionsEdits} lostRememberedVars=${lostRememberedVars}`);
     expect(lostOptionsEdits, `lostOptionsEdits=${lostOptionsEdits}`).toBe(0);
     expect(lostRememberedVars, `lostRememberedVars=${lostRememberedVars}`).toBe(0);
   });
 
-  // Product bug: Popup toggleFav(p) spreads stale `p` into upsertPrompt() instead of patching inside updateLibrary()
-  // (src/popup/App.tsx:127), and OptPromptEditor onSave replaces full prompt object (src/options/Options.tsx:339).
-  test.fail('2c. Same-prompt race: Popup toggleFav(P) racing Options edit(P) clobbers body/favorite', async ({ ext }) => {
+  test('2c. Same-prompt race: Popup favorite toggle and Options body edit both persist', async ({ ext }) => {
     const now = Date.now();
     await ext.writeStorage({
       'snapprompt:settings': {
@@ -442,6 +438,91 @@ test.describe('A3: Storage Robustness (Quota, Concurrency Race, Migration)', () 
     console.log(`[A3.2 same-prompt race] rounds=${ROUNDS} lostEdits=${lostEdits} lostFavs=${lostFavs}`);
     expect(lostEdits).toBe(0);
     expect(lostFavs).toBe(0);
+  });
+
+  test('2d. Options editor saves beside a favorite toggle and cannot recreate a deleted prompt', async ({ ext }) => {
+    const now = Date.now();
+    await ext.writeStorage({
+      'snapprompt:settings': { language: 'ko', onboardingCompletedAt: now },
+      'snapprompt:snapshots': [{ createdAt: now, prompts: [], folders: [] }],
+      'snapprompt:prompts': [{
+        id: 'p-open', title: 'Open in Options', body: 'original', variables: [],
+        folderId: null, tags: [], memo: null, sourceUrl: null, favorite: false,
+        createdAt: now, updatedAt: now,
+      }],
+    });
+
+    const options = await ext.openExtensionPage('src/options/index.html');
+    await options.locator('.op-nav .op-tab').nth(3).click();
+    const edit = options.locator('.op-list .op-row button');
+    const body = options.locator('.op-card textarea').first();
+    const save = options.locator('.op-card button.op-btn.primary');
+    await edit.click();
+    await body.fill('edit from Options');
+
+    const popup = await ext.openExtensionPage('src/popup/index.html');
+    const card = popup.locator('.pp-card');
+    const favorite = card.locator('.pp-fav');
+    await favorite.click();
+    await expect(favorite).not.toHaveClass(/\boff\b/);
+
+    await save.click();
+    await expect(options.locator('.op-toast')).toHaveText('저장했어요');
+    const stored = await ext.readStorage('snapprompt:prompts');
+    expect(stored['snapprompt:prompts']).toMatchObject([{ id: 'p-open', favorite: true, body: 'edit from Options' }]);
+
+    await edit.click();
+    await body.fill('edit after deletion');
+    await card.click();
+    popup.once('dialog', (dialog) => dialog.accept());
+    await popup.locator('.pp-header button[title="삭제"]').click();
+    await expect(popup.locator('.pp-toast')).toHaveText('삭제했어요');
+
+    await save.click();
+    await expect(options.locator('.op-toast')).toHaveText('이 프롬프트는 이미 삭제됐어요.');
+    expect((await ext.readStorage('snapprompt:prompts'))['snapprompt:prompts']).toEqual([]);
+  });
+
+  test('2e. Prompt write messages reject malformed and oversized payloads without changing storage', async ({ ext }) => {
+    const popup = await ext.openExtensionPage('src/popup/index.html');
+    const validPrompt = { title: 'From page', body: 'Hello {{who}}', folderId: null, tags: ['test'], memo: null, sourceUrl: null };
+    const send = (message: unknown) => popup.evaluate((msg) => chrome.runtime.sendMessage(msg), message);
+    const storedPrompts = async () => (await ext.readStorage<{ 'snapprompt:prompts': Array<{ id: string }> }>(
+      'snapprompt:prompts',
+    ))['snapprompt:prompts'];
+
+    expect(await send({ type: 'SAVE_PROMPT', prompt: validPrompt })).toEqual({ ok: true });
+    const [{ id }] = await storedPrompts();
+    expect(await send({ type: 'PATCH_PROMPT', promptId: id, patch: { preset: { name: 'Named', values: { who: 'Alice' } } } }))
+      .toEqual({ ok: true });
+    const before = await storedPrompts();
+    expect(before).toMatchObject([{ ...validPrompt, presets: [{ name: 'Named', values: { who: 'Alice' } }] }]);
+
+    for (const prompt of [
+      null,
+      { ...validPrompt, title: 42 },
+      { ...validPrompt, body: 'x'.repeat(256 * 1024 + 1) },
+      { ...validPrompt, folderId: [] },
+      { ...validPrompt, tags: ['test', false] },
+      { ...validPrompt, memo: {} },
+      { ...validPrompt, sourceUrl: 0 },
+    ]) {
+      expect(await send({ type: 'SAVE_PROMPT', prompt })).toEqual({ ok: false, error: 'invalid SAVE_PROMPT payload' });
+    }
+    for (const patch of [
+      null,
+      { rememberedValues: ['Alice'] },
+      { rememberedValues: { who: false } },
+      { rememberedValues: { who: 'x'.repeat(64 * 1024 + 1) } },
+      { preset: { name: 42, values: {} } },
+      { preset: { name: 'Named', values: { who: 42 } } },
+      { preset: { name: 'Named', values: {} }, rememberedValues: {} },
+    ]) {
+      expect(await send({ type: 'PATCH_PROMPT', promptId: id, patch })).toEqual({ ok: false, error: 'invalid PATCH_PROMPT payload' });
+    }
+    expect(await send({ type: 'PATCH_PROMPT', promptId: 0, patch: { rememberedValues: {} } }))
+      .toEqual({ ok: false, error: 'invalid PATCH_PROMPT payload' });
+    expect(await storedPrompts()).toEqual(before);
   });
 
   test('3a. Migration: v2 -> v3 preserves usage counts, sort orders, and live prompt versions', async ({ ext }) => {

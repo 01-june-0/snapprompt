@@ -15,6 +15,7 @@ type Lang = 'ko' | 'en' | 'ja' | 'zh';
 const ko: Record<string, string> = {
   'common.storageFull': '저장 공간이 가득 찼어요.',
   'common.storageFailed': '변경 사항을 저장하지 못했어요.',
+  'common.promptDeleted': '이 프롬프트는 이미 삭제됐어요.',
   // common
   'common.save': '저장',
   'common.cancel': '취소',
@@ -344,6 +345,7 @@ const ko: Record<string, string> = {
 const en: Record<string, string> = {
   'common.storageFull': 'Storage is full.',
   'common.storageFailed': 'Could not save changes.',
+  'common.promptDeleted': 'This prompt has already been deleted.',
   'common.save': 'Save',
   'common.cancel': 'Cancel',
   'common.delete': 'Delete',
@@ -659,6 +661,7 @@ const en: Record<string, string> = {
 const ja: Record<string, string> = {
   'common.storageFull': '保存容量がいっぱいです。',
   'common.storageFailed': '変更を保存できませんでした。',
+  'common.promptDeleted': 'このプロンプトはすでに削除されています。',
   'common.save': '保存', 'common.cancel': 'キャンセル', 'common.delete': '削除', 'common.copy': 'コピー',
   'common.insert': '挿入', 'common.add': '追加', 'common.back': '戻る', 'common.title': 'タイトル',
   'common.body': '本文', 'common.folder': 'フォルダ', 'common.tags': 'タグ', 'common.uncategorized': '未分類',
@@ -775,6 +778,7 @@ const ja: Record<string, string> = {
 const zh: Record<string, string> = {
   'common.storageFull': '存储空间已满。',
   'common.storageFailed': '无法保存更改。',
+  'common.promptDeleted': '此提示词已被删除。',
   'common.save': '保存', 'common.cancel': '取消', 'common.delete': '删除', 'common.copy': '复制',
   'common.insert': '插入', 'common.add': '添加', 'common.back': '返回', 'common.title': '标题',
   'common.body': '正文', 'common.folder': '文件夹', 'common.tags': '标签', 'common.uncategorized': '未分类',
