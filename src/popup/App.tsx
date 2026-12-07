@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Prompt, Folder, SortMode } from '@shared/types';
 import {
   getPrompts, setPrompts as persistPrompts, getFolders, upsertPrompt, deletePrompt, subscribe,
-  contentChanged, pushVersion, makeVersion,
+  contentChanged, pushVersion, makeVersion, storageErrorKey,
 } from '@shared/store';
 import { search, sortPrompts } from '@shared/search';
 import { extractVariables } from '@shared/variables';
@@ -34,6 +34,7 @@ export function App() {
   const [showSidebar, setShowSidebar] = useState(false);
   const [screen, setScreen] = useState<Screen>({ kind: 'list' });
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
@@ -50,7 +51,12 @@ export function App() {
 
   function flash(msg: string) {
     setToast(msg);
-    setTimeout(() => setToast(null), 2200);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2200);
+  }
+
+  function flashSaveError(error: unknown) {
+    flash(t(storageErrorKey(error)));
   }
 
   const visible = useMemo(() => {
@@ -91,8 +97,13 @@ export function App() {
   async function doCopy(p: Prompt) {
     const text = assemblePrompt(p, {});
     await navigator.clipboard.writeText(text);
-    await sendToBackground({ type: 'PROMPT_USED', promptId: p.id, text, values: {} });
+    const res = await sendToBackground({ type: 'PROMPT_USED', promptId: p.id, text, values: {} });
+    if (!res.ok) {
+      flash(t(res.error === 'common.storageFull' ? res.error : 'common.storageFailed'));
+      return false;
+    }
     flash(t('popup.toast.copied'));
+    return true;
   }
   async function doInsert(p: Prompt) {
     // Ask the content script to insert into the page's last-focused editable.
@@ -100,8 +111,7 @@ export function App() {
     // script (chrome://, web store, etc.) it falls back to clipboard copy.
     const res = await sendToActiveTab({ type: 'INSERT_PROMPT', promptId: p.id });
     if (!res.ok) {
-      await doCopy(p);
-      flash(t('popup.toast.insertFallback'));
+      if (await doCopy(p)) flash(t('popup.toast.insertFallback'));
       return;
     }
     // Toolbar popup is transient → close after insert. Side panel / detached
@@ -110,7 +120,7 @@ export function App() {
     else flash(t('popup.toast.inserted'));
   }
   async function toggleFav(p: Prompt) {
-    await upsertPrompt({ ...p, favorite: !p.favorite, updatedAt: Date.now() });
+    await upsertPrompt({ ...p, favorite: !p.favorite, updatedAt: Date.now() }).catch(flashSaveError);
   }
 
   function toggleSelect(id: string) {
@@ -126,10 +136,14 @@ export function App() {
   /** Move prompts to a folder (or null for uncategorized). Used by drag-and-drop. */
   async function moveToFolder(ids: string[], folderId: string | null) {
     if (ids.length === 0) return;
-    const all = await getPrompts();
     const idSet = new Set(ids);
     const now = Date.now();
-    await persistPrompts(all.map((p) => (idSet.has(p.id) ? { ...p, folderId, updatedAt: now } : p)));
+    try {
+      await persistPrompts((all) => all.map((p) => (idSet.has(p.id) ? { ...p, folderId, updatedAt: now } : p)));
+    } catch (error) {
+      flashSaveError(error);
+      return;
+    }
     setSelected(new Set());
     flash(folderId ? t('popup.toast.movedFolder', [ids.length]) : t('popup.toast.movedNone', [ids.length]));
   }
@@ -144,7 +158,11 @@ export function App() {
    */
   async function selectMode(mode: 'default' | 'window' | 'panel') {
     if (mode === CUR_MODE) return; // already in this view
-    await sendToBackground({ type: 'SET_POPUP_MODE', mode });
+    const res = await sendToBackground({ type: 'SET_POPUP_MODE', mode });
+    if (!res.ok) {
+      flash(t(res.error === 'common.storageFull' ? res.error : 'common.storageFailed'));
+      return;
+    }
     if (mode === 'window') {
       await chrome.windows.create({
         url: chrome.runtime.getURL('src/popup/index.html?mode=window'),
@@ -175,16 +193,22 @@ export function App() {
     setDropTarget(null);
   }
 
+  const toastView = toast && <div class="pp-toast" role="status"><span class="dot"><CheckIcon /></span>{toast}</div>;
+
   if (screen.kind === 'edit') {
     return (
-      <Editor
-        prompt={screen.prompt}
-        isNew={screen.isNew}
-        folders={folders}
-        onCancel={() => setScreen({ kind: 'list' })}
-        onSaved={() => { setScreen({ kind: 'list' }); flash(t('popup.toast.saved')); }}
-        onDeleted={() => { setScreen({ kind: 'list' }); flash(t('popup.toast.deleted')); }}
-      />
+      <>
+        <Editor
+          prompt={screen.prompt}
+          isNew={screen.isNew}
+          folders={folders}
+          onCancel={() => setScreen({ kind: 'list' })}
+          onSaved={() => { setScreen({ kind: 'list' }); flash(t('popup.toast.saved')); }}
+          onDeleted={() => { setScreen({ kind: 'list' }); flash(t('popup.toast.deleted')); }}
+          onError={flashSaveError}
+        />
+        {toastView}
+      </>
     );
   }
 
@@ -359,17 +383,17 @@ export function App() {
         <span class="pp-count">{t('popup.count', [prompts.length])}</span>
       </footer>
 
-      {toast && <div class="pp-toast"><span class="dot"><CheckIcon /></span>{toast}</div>}
+      {toastView}
     </div>
   );
 }
 
 /* ---------------- Editor ---------------- */
 function Editor({
-  prompt, isNew, folders, onCancel, onSaved, onDeleted,
+  prompt, isNew, folders, onCancel, onSaved, onDeleted, onError,
 }: {
   prompt: Prompt; isNew: boolean; folders: Folder[];
-  onCancel: () => void; onSaved: () => void; onDeleted: () => void;
+  onCancel: () => void; onSaved: () => void; onDeleted: () => void; onError: (error: unknown) => void;
 }) {
   const [title, setTitle] = useState(prompt.title);
   const [body, setBody] = useState(prompt.body);
@@ -408,13 +432,11 @@ function Editor({
     if (!isNew && contentChanged(prompt, next)) {
       next.versions = pushVersion(prompt.versions, makeVersion(prompt, prompt.updatedAt));
     }
-    await upsertPrompt(next);
-    onSaved();
+    await upsertPrompt(next).then(onSaved, onError);
   }
   async function remove() {
     if (!confirm(t('popup.deleteConfirm'))) return;
-    await deletePrompt(prompt.id);
-    onDeleted();
+    await deletePrompt(prompt.id).then(onDeleted, onError);
   }
 
   return (

@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Settings, Prompt, Folder, ThemePref, LanguagePref, Snapshot, BackupFile, InsertionRecord } from '@shared/types';
 import { DEFAULT_ALLOWED_HOSTS } from '@shared/types';
 import {
   getSettings, setSettings, getPrompts, setPrompts, getFolders, setFolders,
-  getSnapshots, restoreSnapshot, subscribe,
+  getSnapshots, restoreSnapshot, subscribe, updateLibrary, StorageQuotaError, storageErrorKey, type SettingsUpdate,
   contentChanged, pushVersion, makeVersion, getInsertions, clearInsertions,
 } from '@shared/store';
 import { applyTheme } from '@shared/theme';
@@ -25,6 +25,7 @@ export function Options() {
   const [prompts, setLocalPrompts] = useState<Prompt[]>([]);
   const [folders, setLocalFolders] = useState<Folder[]>([]);
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
 
   async function reload() {
     const [s, p, f] = await Promise.all([getSettings(), getPrompts(), getFolders()]);
@@ -32,21 +33,35 @@ export function Options() {
   }
   useEffect(() => { reload(); return subscribe(reload); }, []);
 
-  function flash(m: string) { setToast(m); setTimeout(() => setToast(null), 2200); }
-  async function patch(p: Partial<Settings>) {
-    const next = await setSettings(p);
-    setLocalSettings(next);
-    if (p.theme) applyTheme(p.theme);
+  function flash(m: string) {
+    setToast(m);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2200);
+  }
+  async function save(work: Promise<unknown>): Promise<boolean> {
+    try {
+      await work;
+      return true;
+    } catch (error) {
+      flash(t(storageErrorKey(error)));
+      return false;
+    }
+  }
+  async function patch(update: SettingsUpdate): Promise<boolean> {
+    return save(setSettings(update).then((next) => {
+      setLocalSettings(next);
+      applyTheme(next.theme);
+    }));
   }
   async function addStarterPack(pack: StarterPack) {
     const folderName = t('pack.' + pack.id);
     if (folders.some((f) => f.name === folderName) && !confirm(t('opt.packs.dupConfirm', [folderName]))) return;
     const { folder, prompts: ps } = buildPack(pack, folderName);
-    const nextFolders = [...folders, folder];
-    const nextPrompts = [...ps, ...prompts];
-    await Promise.all([setFolders(nextFolders), setPrompts(nextPrompts)]);
-    setLocalFolders(nextFolders); setLocalPrompts(nextPrompts);
-    flash(t('opt.packs.added', [folderName, ps.length]));
+    const saved = await save(updateLibrary((current) => ({
+      folders: [...current.folders, folder],
+      prompts: [...ps, ...current.prompts],
+    })));
+    if (saved) flash(t('opt.packs.added', [folderName, ps.length]));
   }
 
   if (!settings) return null;
@@ -77,16 +92,16 @@ export function Options() {
           {tab === 'general' && <General settings={settings} patch={patch} folders={folders} addPack={addStarterPack} />}
           {tab === 'stats' && <Stats prompts={prompts} folders={folders} />}
           {tab === 'history' && <History prompts={prompts} flash={flash} />}
-          {tab === 'prompts' && <PromptsManager prompts={prompts} folders={folders} flash={flash} onChange={async (p) => { await setPrompts(p); setLocalPrompts(p); }} />}
-          {tab === 'folders' && <Folders folders={folders} onChange={async (f) => { await setFolders(f); setLocalFolders(f); }} />}
-          {tab === 'tags' && <Tags prompts={prompts} onChange={async (p) => { await setPrompts(p); setLocalPrompts(p); flash(t('opt.tags.toast.cleaned')); }} />}
+          {tab === 'prompts' && <PromptsManager prompts={prompts} folders={folders} flash={flash} onChange={(update) => save(setPrompts(update))} />}
+          {tab === 'folders' && <Folders folders={folders} onChange={(update) => save(setFolders(update))} />}
+          {tab === 'tags' && <Tags prompts={prompts} onChange={async (update) => { if (await save(setPrompts(update))) flash(t('opt.tags.toast.cleaned')); }} />}
           {tab === 'backup' && <Backup settings={settings} patch={patch} flash={flash} onRestore={reload} />}
           {tab === 'shortcuts' && <Shortcuts />}
           {tab === 'data' && <Data prompts={prompts} folders={folders} flash={flash} onCleared={reload} />}
           {tab === 'about' && <About prompts={prompts} folders={folders} />}
         </div>
       </div>
-      {toast && <div class="op-toast"><span class="dot"><Check /></span>{toast}</div>}
+      {toast && <div class="op-toast" role="status"><span class="dot"><Check /></span>{toast}</div>}
     </>
   );
 }
@@ -99,16 +114,16 @@ function TabBtn({ id, tab, set, label }: { id: Tab; tab: Tab; set: (t: Tab) => v
    default — only offered as one-click quick-add chips). LLM sites excluded.
    one-click chips). Adding a site requests its host permission. */
 /* ---------- General ---------- */
-function General({ settings, patch, folders, addPack }: { settings: Settings; patch: (p: Partial<Settings>) => void; folders: Folder[]; addPack: (p: StarterPack) => void }) {
+function General({ settings, patch, folders, addPack }: { settings: Settings; patch: (update: SettingsUpdate) => void; folders: Folder[]; addPack: (p: StarterPack) => void }) {
   // The floating button is available only on the built-in supported LLM sites
   // (the extension's static content-script hosts). allowedHosts = which of
   // those currently show it. Right-click / shortcut work on any site regardless.
   const inactiveHosts = DEFAULT_ALLOWED_HOSTS.filter((h) => !settings.allowedHosts.includes(h));
   function addHost(h: string) {
-    if (!settings.allowedHosts.includes(h)) patch({ allowedHosts: [...settings.allowedHosts, h] });
+    patch(({ allowedHosts }) => ({ allowedHosts: [...new Set([...allowedHosts, h])] }));
   }
   function removeHost(h: string) {
-    patch({ allowedHosts: settings.allowedHosts.filter((x) => x !== h) });
+    patch(({ allowedHosts }) => ({ allowedHosts: allowedHosts.filter((x) => x !== h) }));
   }
   return (
     <>
@@ -187,34 +202,36 @@ function General({ settings, patch, folders, addPack }: { settings: Settings; pa
 }
 
 /* ---------- Folders ---------- */
-function Folders({ folders, onChange }: { folders: Folder[]; onChange: (f: Folder[]) => void }) {
+function Folders({ folders, onChange }: { folders: Folder[]; onChange: (f: (current: Folder[]) => Folder[]) => Promise<boolean> }) {
   const [name, setName] = useState('');
   const [parentId, setParentId] = useState<string | null>(null);
   const flat = useMemo(() => flattenTree(folders), [folders]);
 
-  function add() {
+  async function add() {
     const n = name.trim();
     if (!n) return;
-    const siblings = folders.filter((f) => f.parentId === parentId);
-    onChange([...folders, { id: uuid(), name: n, parentId, createdAt: Date.now(), order: siblings.length }]);
+    const id = uuid();
+    const saved = await onChange((current) => {
+      const siblings = current.filter((f) => f.parentId === parentId);
+      return [...current, { id, name: n, parentId, createdAt: Date.now(), order: siblings.length }];
+    });
+    if (!saved) return;
     setName('');
     setParentId(null);
   }
   function rename(id: string, newName: string) {
-    onChange(folders.map((f) => (f.id === id ? { ...f, name: newName } : f)));
+    void onChange((current) => current.map((f) => (f.id === id ? { ...f, name: newName } : f)));
   }
   function reparent(id: string, newParent: string | null) {
-    if (wouldCycle(folders, id, newParent)) return; // ignore invalid move
-    onChange(folders.map((f) => (f.id === id ? { ...f, parentId: newParent } : f)));
+    void onChange((current) => wouldCycle(current, id, newParent) ? current :
+      current.map((f) => (f.id === id ? { ...f, parentId: newParent } : f)));
   }
   function remove(id: string) {
-    const node = folders.find((f) => f.id === id);
-    const promoteTo = node?.parentId ?? null; // children rise to grandparent
-    onChange(
-      folders
-        .filter((f) => f.id !== id)
-        .map((f) => (f.parentId === id ? { ...f, parentId: promoteTo } : f)),
-    );
+    void onChange((current) => {
+      const promoteTo = current.find((f) => f.id === id)?.parentId ?? null;
+      return current.filter((f) => f.id !== id)
+        .map((f) => (f.parentId === id ? { ...f, parentId: promoteTo } : f));
+    });
   }
 
   return (
@@ -266,7 +283,7 @@ function PromptsManager({
   prompts, folders, onChange, flash,
 }: {
   prompts: Prompt[]; folders: Folder[];
-  onChange: (p: Prompt[]) => void; flash: (m: string) => void;
+  onChange: (p: (current: Prompt[]) => Prompt[]) => Promise<boolean>; flash: (m: string) => void;
 }) {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -290,22 +307,24 @@ function PromptsManager({
   function toggleAll() {
     setSelected(allVisibleSelected ? new Set() : new Set(visible.map((p) => p.id)));
   }
-  function moveSelected(folderId: string | null) {
+  async function moveSelected(folderId: string | null) {
     const now = Date.now();
-    onChange(prompts.map((p) => (selected.has(p.id) ? { ...p, folderId, updatedAt: now } : p)));
+    if (!await onChange((current) => current.map((p) => (selected.has(p.id) ? { ...p, folderId, updatedAt: now } : p)))) return;
     flash(t('opt.prompts.toast.moved', [selected.size]));
     setSelected(new Set());
   }
-  function addTagToSelected() {
+  async function addTagToSelected() {
     const tag = tagToAdd.trim().replace(/^#/, '');
     if (!tag) return;
-    onChange(prompts.map((p) => (selected.has(p.id) && !p.tags.includes(tag) ? { ...p, tags: [...p.tags, tag], updatedAt: Date.now() } : p)));
+    if (!await onChange((current) => current.map((p) => (
+      selected.has(p.id) && !p.tags.includes(tag) ? { ...p, tags: [...p.tags, tag], updatedAt: Date.now() } : p
+    )))) return;
     flash(t('opt.prompts.toast.tagAdded', [tag]));
     setTagToAdd('');
   }
-  function deleteSelected() {
+  async function deleteSelected() {
     if (!confirm(t('opt.prompts.deleteConfirm', [selected.size]))) return;
-    onChange(prompts.filter((p) => !selected.has(p.id)));
+    if (!await onChange((current) => current.filter((p) => !selected.has(p.id)))) return;
     flash(t('opt.prompts.toast.deleted', [selected.size]));
     setSelected(new Set());
   }
@@ -316,8 +335,16 @@ function PromptsManager({
         prompt={editing}
         folders={folders}
         onCancel={() => setEditing(null)}
-        onSave={(upd) => { onChange(prompts.map((p) => (p.id === upd.id ? upd : p))); setEditing(null); flash(t('popup.toast.saved')); }}
-        onDelete={() => { onChange(prompts.filter((p) => p.id !== editing.id)); setEditing(null); flash(t('popup.toast.deleted')); }}
+        onSave={async (upd) => {
+          if (!await onChange((current) => current.map((p) => (p.id === upd.id ? upd : p)))) return;
+          setEditing(null);
+          flash(t('popup.toast.saved'));
+        }}
+        onDelete={async () => {
+          if (!await onChange((current) => current.filter((p) => p.id !== editing.id))) return;
+          setEditing(null);
+          flash(t('popup.toast.deleted'));
+        }}
       />
     );
   }
@@ -488,9 +515,13 @@ function History({ prompts, flash }: { prompts: Prompt[]; flash: (m: string) => 
 
   async function clearAll() {
     if (!confirm(t('opt.history.clearConfirm'))) return;
-    await clearInsertions();
-    setRecords([]);
-    flash(t('opt.history.cleared'));
+    try {
+      await clearInsertions();
+      setRecords([]);
+      flash(t('opt.history.cleared'));
+    } catch (error) {
+      flash(t(storageErrorKey(error)));
+    }
   }
   async function copy(text: string) {
     await navigator.clipboard.writeText(text);
@@ -531,20 +562,20 @@ function History({ prompts, flash }: { prompts: Prompt[]; flash: (m: string) => 
 }
 
 /* ---------- Tags ---------- */
-function Tags({ prompts, onChange }: { prompts: Prompt[]; onChange: (p: Prompt[]) => void }) {
+function Tags({ prompts, onChange }: { prompts: Prompt[]; onChange: (p: (current: Prompt[]) => Prompt[]) => void }) {
   const counts = useMemo(() => {
     const map = new Map<string, number>();
     for (const p of prompts) for (const t of p.tags) map.set(t, (map.get(t) ?? 0) + 1);
     return [...map.entries()].sort((a, b) => b[1] - a[1]);
   }, [prompts]);
   function removeTag(tag: string) {
-    onChange(prompts.map((p) => ({ ...p, tags: p.tags.filter((tg) => tg !== tag) })));
+    onChange((current) => current.map((p) => ({ ...p, tags: p.tags.filter((tg) => tg !== tag) })));
   }
   function renameTag(oldTag: string, raw: string) {
     const nt = raw.trim().replace(/^#/, '');
     if (!nt || nt === oldTag) return;
     // renaming to an existing tag merges (Set dedupes within each prompt)
-    onChange(prompts.map((p) => (
+    onChange((current) => current.map((p) => (
       p.tags.includes(oldTag)
         ? { ...p, tags: [...new Set(p.tags.map((tg) => (tg === oldTag ? nt : tg)))], updatedAt: Date.now() }
         : p
@@ -573,12 +604,15 @@ function Tags({ prompts, onChange }: { prompts: Prompt[]; onChange: (p: Prompt[]
 }
 
 /* ---------- Backup ---------- */
-function Backup({ settings, patch, flash, onRestore }: { settings: Settings; patch: (p: Partial<Settings>) => void; flash: (m: string) => void; onRestore: () => void }) {
+function Backup({ settings, patch, flash, onRestore }: { settings: Settings; patch: (p: Partial<Settings>) => Promise<boolean>; flash: (m: string) => void; onRestore: () => void }) {
   const [snapshots, setSnaps] = useState<Snapshot[]>([]);
   const [pending, setPending] = useState<{ file: BackupFile; conflicts: number } | null>(null);
   useEffect(() => { getSnapshots().then(setSnaps); }, []);
 
-  async function doExport() { downloadBackup(await buildBackup()); patch({ lastBackupAt: Date.now() }); flash(t('opt.backup.toast.exported')); }
+  async function doExport() {
+    downloadBackup(await buildBackup());
+    if (await patch({ lastBackupAt: Date.now() })) flash(t('opt.backup.toast.exported'));
+  }
   async function doImport(e: Event) {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -598,13 +632,20 @@ function Backup({ settings, patch, flash, onRestore }: { settings: Settings; pat
       const res = await importBackup(file, strategy);
       flash(t('opt.backup.toast.imported', [res.added, res.overwritten, res.skipped]));
       onRestore();
-    } catch (err) { flash(t('opt.backup.toast.importFail', [String(err)])); }
-    setPending(null);
+      setPending(null);
+    } catch (err) {
+      flash(err instanceof StorageQuotaError ? t(storageErrorKey(err)) : t('opt.backup.toast.importFail', [String(err)]));
+    }
   }
   async function restore(s: Snapshot) {
-    await restoreSnapshot(s.createdAt);
-    flash(t('opt.backup.toast.restored'));
-    onRestore();
+    try {
+      if (await restoreSnapshot(s.createdAt)) {
+        flash(t('opt.backup.toast.restored'));
+        onRestore();
+      }
+    } catch (error) {
+      flash(t(storageErrorKey(error)));
+    }
   }
 
   return (
@@ -681,9 +722,13 @@ function Data({ prompts, folders, flash, onCleared }: { prompts: Prompt[]; folde
   const bytes = useMemo(() => new Blob([JSON.stringify({ prompts, folders })]).size, [prompts, folders]);
   async function clearAll() {
     if (!confirm(t('opt.data.clearConfirm'))) return;
-    await Promise.all([setPrompts([]), setFolders([])]);
-    flash(t('opt.data.toast.cleared'));
-    onCleared();
+    try {
+      await updateLibrary(() => ({ prompts: [], folders: [] }));
+      flash(t('opt.data.toast.cleared'));
+      onCleared();
+    } catch (error) {
+      flash(t(storageErrorKey(error)));
+    }
   }
   return (
     <>

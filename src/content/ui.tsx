@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useMemo } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import type { Prompt, Folder, Variable, ImageParam } from '@shared/types';
-import { getPrompts, getFolders, upsertPrompt, getSettings, getInsertions } from '@shared/store';
+import { getPrompts, getFolders, upsertPrompt, getSettings, getInsertions, storageErrorKey } from '@shared/store';
 import { search, rankForPicker } from '@shared/search';
 import { extractVariables, mergeVariables, applyConditionals } from '@shared/variables';
 import { assemblePrompt, variableSource, isGenerative, renderReferences, renderParams } from '@shared/assemble';
@@ -32,6 +32,11 @@ function showToast(msg: string) {
   toast.value = msg;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (toast.value = null), 2600);
+}
+
+async function logUsage(promptId: string, text: string, values: Record<string, string>) {
+  const res = await sendToBackground({ type: 'PROMPT_USED', promptId, text, values, host: location.host });
+  if (!res.ok) showToast(t(res.error === 'common.storageFull' ? res.error : 'common.storageFailed'));
 }
 
 export function openPicker() {
@@ -65,7 +70,7 @@ export async function applyPrompt(prompt: Prompt, mode: 'insert' | 'copy') {
     await copyToClipboard(text);
     showToast(t('content.toast.clipboard'));
   }
-  await sendToBackground({ type: 'PROMPT_USED', promptId: prompt.id, text, values: {}, host: location.host });
+  await logUsage(prompt.id, text, {});
   close();
 }
 
@@ -105,7 +110,7 @@ export function ContentApp() {
         <FloatingButton x={floatingTarget.value.x} y={floatingTarget.value.y} />
       )}
       {toast.value && (
-        <div class="sp-toast">
+        <div class="sp-toast" role="status">
           <span class="dot"><IconCheck /></span>
           <span>{toast.value}</span>
         </div>
@@ -248,8 +253,13 @@ function VariableModal({ prompt, mode }: { prompt: Prompt; mode: 'insert' | 'cop
     const nm = presetName.trim();
     if (!nm) { setNamingPreset(false); return; }
     const next = [...presets.filter((p) => p.name !== nm), { name: nm, values: { ...values } }];
+    try {
+      await upsertPrompt({ ...prompt, presets: next });
+    } catch (error) {
+      showToast(t(storageErrorKey(error)));
+      return;
+    }
     setPresets(next);
-    await upsertPrompt({ ...prompt, presets: next });
     setNamingPreset(false);
     setPresetName('');
   }
@@ -297,9 +307,10 @@ function VariableModal({ prompt, mode }: { prompt: Prompt; mode: 'insert' | 'cop
     }
     if (remember) {
       const updatedVars = vars.map((v) => ({ ...v, lastValue: values[v.name] ?? v.lastValue ?? null }));
-      await upsertPrompt({ ...prompt, variables: updatedVars });
+      await upsertPrompt({ ...prompt, variables: updatedVars })
+        .catch((error) => showToast(t(storageErrorKey(error))));
     }
-    await sendToBackground({ type: 'PROMPT_USED', promptId: prompt.id, text, values, host: location.host });
+    await logUsage(prompt.id, text, values);
     close();
   }
 
@@ -501,7 +512,12 @@ function SaveModal({ text, sourceUrl }: { text: string; sourceUrl: string }) {
       lastUsedAt: null,
       useCount: 0,
     };
-    await upsertPrompt(prompt);
+    try {
+      await upsertPrompt(prompt);
+    } catch (error) {
+      showToast(t(storageErrorKey(error)));
+      return;
+    }
     close();
     showToast(t('content.toast.saved'));
   }

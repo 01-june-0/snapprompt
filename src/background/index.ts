@@ -78,7 +78,11 @@ const CS_FILE = chrome.runtime.getManifest().content_scripts?.[0]?.js?.[0];
 /* ---------- lifecycle ---------- */
 
 chrome.runtime.onInstalled.addListener(async (details) => {
-  await ensureSchema();
+  try {
+    await ensureSchema();
+  } catch (error) {
+    console.warn('SnapPrompt: schema migration will be retried on the next usage or library update', error);
+  }
   await buildMenus();
   await applyStoredActionMode();
 
