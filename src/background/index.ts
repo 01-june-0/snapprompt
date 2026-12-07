@@ -10,7 +10,7 @@ import { ensureSchema, recordUsage, addInsertion, getSettings, setSettings, getP
 import { uuid } from '@shared/id';
 import { onMessage } from '@shared/messaging';
 import { setLocale, t } from '@shared/i18n';
-import type { Message, PopupMode } from '@shared/types';
+import type { Message, MessageResponse, PopupMode } from '@shared/types';
 
 const CTX_SAVE = 'snapprompt-save-selection';
 const CTX_OPEN = 'snapprompt-open-picker';
@@ -72,7 +72,7 @@ chrome.action.onClicked.addListener(async () => {
 });
 
 // Loader path of the content script bundle — used for on-demand injection
-// (right-click / shortcut) on sites outside the static content_scripts list.
+// on sites outside the static content_scripts list.
 const CS_FILE = chrome.runtime.getManifest().content_scripts?.[0]?.js?.[0];
 
 /* ---------- lifecycle ---------- */
@@ -125,6 +125,8 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
 
 onMessage((msg: Message, sender) => {
   switch (msg.type) {
+    case 'INSERT_INTO_TAB':
+      return insertIntoTab(msg.promptId);
     case 'PROMPT_USED': {
       const { promptId, text, values, host } = msg;
       const work = recordUsage(promptId).then(async () => {
@@ -160,6 +162,23 @@ onMessage((msg: Message, sender) => {
 
 /* ---------- helpers ---------- */
 
+async function insertIntoTab(promptId: string): Promise<MessageResponse> {
+  try {
+    // The detached prompt UI is itself a popup window. Target a normal browser window.
+    const window = await chrome.windows.getLastFocused({ windowTypes: ['normal'] });
+    if (window.id === undefined) return { ok: false, error: 'no browser window' };
+    const [tab] = await chrome.tabs.query({ active: true, windowId: window.id });
+    if (tab?.id === undefined) return { ok: false, error: 'no active tab' };
+    if (!(await ensureContentScript(tab.id))) {
+      return { ok: false, error: 'content script unavailable' };
+    }
+    const response = await sendToTab(tab.id, { type: 'INSERT_PROMPT', promptId });
+    return response ?? { ok: false, error: 'no response from content script' };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
 async function sendToTab(tabId: number, msg: Message) {
   try {
     return await chrome.tabs.sendMessage(tabId, msg);
@@ -175,9 +194,9 @@ async function pingTab(tabId: number): Promise<boolean> {
 
 /**
  * Make sure the content script is running in `tabId`. On allowed (LLM) sites
- * it's already there statically. On any other site we inject it on demand —
- * allowed because the caller is a user gesture (context menu / command) that
- * grants activeTab. The crxjs content script is an ESM loader that imports its
+ * it's already there statically. On other sites we inject it on demand when
+ * a toolbar click, context menu, or command has granted activeTab.
+ * The crxjs content script is an ESM loader that imports its
  * real module asynchronously, so executeScript resolves BEFORE the message
  * listener is live; we poll PING until it actually answers before returning,
  * otherwise the caller's follow-up message races ahead and is dropped.

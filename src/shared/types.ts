@@ -227,6 +227,7 @@ export type Message =
   | { type: 'SAVE_SELECTION'; text: string; sourceUrl: string }
   | { type: 'CAPTURE_AND_SAVE' }
   | { type: 'INSERT_PROMPT'; promptId: string }
+  | { type: 'INSERT_INTO_TAB'; promptId: string }
   | { type: 'PROMPT_USED'; promptId: string; text?: string; values?: Record<string, string>; host?: string }
   | { type: 'OPEN_OPTIONS'; section?: string }
   | { type: 'SET_POPUP_MODE'; mode: PopupMode }

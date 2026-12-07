@@ -9,7 +9,7 @@ import { extractVariables } from '@shared/variables';
 import { assemblePrompt, isGenerative } from '@shared/assemble';
 import { PromptOptionsEditor, type ImageOptionsValue } from '@/components/PromptOptionsEditor';
 import { PromptHistory } from '@/components/PromptHistory';
-import { sendToActiveTab, sendToBackground } from '@shared/messaging';
+import { sendToBackground } from '@shared/messaging';
 import { flattenTree, selfAndDescendants, countInFolder } from '@shared/folders';
 import { renderMarkdown } from '@shared/markdown';
 import { firstLine } from '@shared/text';
@@ -98,8 +98,8 @@ export function App() {
     // Ask the content script to insert into the page's last-focused editable.
     // Works for textarea/input and contenteditable; on pages without a content
     // script (chrome://, web store, etc.) it falls back to clipboard copy.
-    const res = await sendToActiveTab({ type: 'INSERT_PROMPT', promptId: p.id });
-    if (!res.ok) {
+    const res = await sendToBackground({ type: 'INSERT_INTO_TAB', promptId: p.id });
+    if (!res?.ok) {
       await doCopy(p);
       flash(t('popup.toast.insertFallback'));
       return;
