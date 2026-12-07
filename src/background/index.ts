@@ -51,7 +51,6 @@ async function applyActionMode(mode: PopupMode) {
     await chrome.action.setPopup({ popup: mode === 'default' ? POPUP_PATH : '' });
   } catch { /* action may be unavailable briefly during startup */ }
   try {
-    // @ts-ignore — setPanelBehavior is newer than some @types/chrome versions
     await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: mode === 'panel' });
   } catch { /* sidePanel unsupported → window/default still work */ }
 }
