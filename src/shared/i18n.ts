@@ -164,7 +164,7 @@ const ko: Record<string, string> = {
   'opt.packs.hint': '도메인별 기본 프롬프트 묶음을 폴더로 추가해요',
   'opt.packs.added': '"{0}" 팩을 추가했어요 ({1}개)',
   'opt.packs.reAdd': '이미 추가됨 — 다시 누르면 또 추가돼요',
-  'opt.packs.dupConfirm': '"{0}" 폴더가 이미 있어요. 그래도 또 추가할까요?',
+  'opt.packs.dupConfirm': '"{0}" 팩을 이미 추가했어요. 다시 추가할까요?',
   'pack.image': '이미지 생성',
   'pack.video': '영상 생성',
   'pack.coding': '코딩',
@@ -269,8 +269,9 @@ const ko: Record<string, string> = {
   'opt.backup.snapshotsEmpty': '아직 스냅샷이 없어요',
   'opt.backup.restore': '복원',
   'opt.backup.toast.exported': 'JSON으로 내보냈어요',
-  'opt.backup.toast.imported': '가져오기 완료: +{0} / 덮어쓰기 {1} / 건너뜀 {2}',
-  'opt.backup.toast.importFail': '가져오기 실패: {0}',
+  'opt.backup.toast.imported': '가져오기 완료: +{0} / 덮어쓰기 {1} / 건너뜀 {2} / 유효하지 않은 항목 {3}',
+  'opt.backup.invalidFile': '유효한 SnapPrompt 백업 파일이 아니에요.',
+  'opt.backup.fileTooLarge': '백업 파일이 너무 커요. 최대 32 MiB까지 가져올 수 있어요.',
   'opt.backup.toast.restored': '스냅샷을 복원했어요',
 
   // options shortcuts
@@ -486,7 +487,7 @@ const en: Record<string, string> = {
   'opt.packs.hint': 'Add a domain starter set of prompts as a folder',
   'opt.packs.added': 'Added "{0}" pack ({1} prompts)',
   'opt.packs.reAdd': 'Already added — clicking adds it again',
-  'opt.packs.dupConfirm': 'A "{0}" folder already exists. Add it again anyway?',
+  'opt.packs.dupConfirm': 'The "{0}" pack is already added. Add it again?',
   'pack.image': 'Image gen',
   'pack.video': 'Video gen',
   'pack.coding': 'Coding',
@@ -587,8 +588,9 @@ const en: Record<string, string> = {
   'opt.backup.snapshotsEmpty': 'No snapshots yet',
   'opt.backup.restore': 'Restore',
   'opt.backup.toast.exported': 'Exported to JSON',
-  'opt.backup.toast.imported': 'Imported: +{0} / overwritten {1} / skipped {2}',
-  'opt.backup.toast.importFail': 'Import failed: {0}',
+  'opt.backup.toast.imported': 'Imported: +{0} / overwritten {1} / skipped {2} / invalid {3}',
+  'opt.backup.invalidFile': 'This is not a valid SnapPrompt backup file.',
+  'opt.backup.fileTooLarge': 'The backup file is too large. The limit is 32 MiB.',
   'opt.backup.toast.restored': 'Snapshot restored',
 
   'opt.shortcuts.desc': "Change them in Chrome's shortcut settings",
@@ -703,7 +705,7 @@ const ja: Record<string, string> = {
   'opt.folders.desc': 'プロンプトを階層で整理（無制限の深さ）', 'opt.folders.namePlaceholder': '新しいフォルダ名',
   'opt.folders.parentHint': '親を選ぶとサブフォルダを作成', 'opt.folders.empty': 'フォルダがありません',
   'opt.packs': 'スターターパック', 'opt.packs.hint': '分野別の初期プロンプトをフォルダとして追加', 'opt.packs.added': '「{0}」パックを追加しました（{1}件）',
-  'opt.packs.reAdd': '追加済み — もう一度押すと再追加', 'opt.packs.dupConfirm': '「{0}」フォルダは既にあります。もう一度追加しますか？',
+  'opt.packs.reAdd': '追加済み — もう一度押すと再追加', 'opt.packs.dupConfirm': '「{0}」パックは追加済みです。もう一度追加しますか？',
   'pack.image': '画像生成', 'pack.video': '動画生成', 'pack.coding': 'コーディング', 'pack.writing': 'ライティング・文書',
   'pack.marketing': 'マーケティング・SNS', 'pack.work': '仕事・生産性',
   'opt.prompts.desc': '全プロンプトを検索して一括整理', 'opt.prompts.search': 'タイトル・本文・タグを検索', 'opt.prompts.selectAll': '全選択',
@@ -739,8 +741,10 @@ const ja: Record<string, string> = {
   'opt.backup.toast.now': 'ダウンロードにバックアップしました', 'opt.backup.toast.nowFail': 'バックアップに失敗', 'opt.backup.manual': '手動バックアップ',
   'opt.backup.manualHint': '全データをJSONでエクスポート/インポート', 'opt.backup.export': 'エクスポート', 'opt.backup.import': 'インポート',
   'opt.backup.snapshots': '内部スナップショット（自動）', 'opt.backup.snapshotsEmpty': 'スナップショットなし', 'opt.backup.restore': '復元',
-  'opt.backup.toast.exported': 'JSONにエクスポート', 'opt.backup.toast.imported': 'インポート: +{0} / 上書き{1} / スキップ{2}',
-  'opt.backup.toast.importFail': 'インポート失敗: {0}', 'opt.backup.toast.restored': 'スナップショットを復元',
+  'opt.backup.toast.exported': 'JSONにエクスポート', 'opt.backup.toast.imported': 'インポート: +{0} / 上書き{1} / スキップ{2} / 無効{3}',
+  'opt.backup.invalidFile': '有効なSnapPromptバックアップファイルではありません。',
+  'opt.backup.fileTooLarge': 'バックアップファイルが大きすぎます。上限は32 MiBです。',
+  'opt.backup.toast.restored': 'スナップショットを復元',
   'opt.shortcuts.desc': 'Chromeのショートカット設定で変更します', 'opt.shortcuts.picker': 'プロンプトピッカーを開く',
   'opt.shortcuts.pickerHint': '入力欄で検索ピッカーを開く', 'opt.shortcuts.save': '選択テキストを保存', 'opt.shortcuts.saveHint': '選択テキストで保存モーダルを開く',
   'opt.shortcuts.banner': 'Chromeではショートカットの変更は拡張機能のショートカットページでのみ可能です。', 'opt.shortcuts.open': 'ショートカット設定を開く',
@@ -817,7 +821,7 @@ const zh: Record<string, string> = {
   'opt.folders.desc': '按层级整理提示词（无限深度）', 'opt.folders.namePlaceholder': '新文件夹名称',
   'opt.folders.parentHint': '选择上级以创建子文件夹', 'opt.folders.empty': '没有文件夹',
   'opt.packs': '入门包', 'opt.packs.hint': '将某领域的初始提示词作为文件夹添加', 'opt.packs.added': '已添加「{0}」包（{1} 条）',
-  'opt.packs.reAdd': '已添加 — 再次点击会再加一次', 'opt.packs.dupConfirm': '已存在「{0}」文件夹。仍要再次添加？',
+  'opt.packs.reAdd': '已添加 — 再次点击会再加一次', 'opt.packs.dupConfirm': '已添加「{0}」入门包。要再次添加吗？',
   'pack.image': '图像生成', 'pack.video': '视频生成', 'pack.coding': '编程', 'pack.writing': '写作与文档',
   'pack.marketing': '营销与社媒', 'pack.work': '工作与效率',
   'opt.prompts.desc': '搜索全部提示词并批量整理', 'opt.prompts.search': '搜索标题、正文、标签', 'opt.prompts.selectAll': '全选',
@@ -853,8 +857,10 @@ const zh: Record<string, string> = {
   'opt.backup.toast.now': '已备份到下载文件夹', 'opt.backup.toast.nowFail': '备份失败', 'opt.backup.manual': '手动备份',
   'opt.backup.manualHint': '以 JSON 导出或导入全部数据', 'opt.backup.export': '导出', 'opt.backup.import': '导入',
   'opt.backup.snapshots': '内部快照（自动）', 'opt.backup.snapshotsEmpty': '暂无快照', 'opt.backup.restore': '恢复',
-  'opt.backup.toast.exported': '已导出为 JSON', 'opt.backup.toast.imported': '已导入: +{0} / 覆盖 {1} / 跳过 {2}',
-  'opt.backup.toast.importFail': '导入失败: {0}', 'opt.backup.toast.restored': '已恢复快照',
+  'opt.backup.toast.exported': '已导出为 JSON', 'opt.backup.toast.imported': '已导入: +{0} / 覆盖 {1} / 跳过 {2} / 无效 {3}',
+  'opt.backup.invalidFile': '这不是有效的 SnapPrompt 备份文件。',
+  'opt.backup.fileTooLarge': '备份文件过大。大小上限为 32 MiB。',
+  'opt.backup.toast.restored': '已恢复快照',
   'opt.shortcuts.desc': '在 Chrome 的快捷键设置中更改', 'opt.shortcuts.picker': '打开提示词选择器',
   'opt.shortcuts.pickerHint': '在输入框中打开可搜索的选择器', 'opt.shortcuts.save': '保存所选文本', 'opt.shortcuts.saveHint': '用所选文本打开保存窗口',
   'opt.shortcuts.banner': 'Chrome 只允许在扩展程序快捷键页面更改快捷键。', 'opt.shortcuts.open': '打开快捷键设置',
@@ -883,6 +889,10 @@ const zh: Record<string, string> = {
 };
 
 const catalogs: Record<Lang, Record<string, string>> = { ko, en, ja, zh };
+
+export function matchesTranslation(key: string, text: string): boolean {
+  return Object.values(catalogs).some((catalog) => catalog[key] === text);
+}
 
 /** Active resolved locale. Components reading `t()` re-render when this changes. */
 export const locale = signal<Lang>('ko');

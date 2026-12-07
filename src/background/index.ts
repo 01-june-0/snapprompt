@@ -153,8 +153,8 @@ onMessage((msg: Message, sender) => {
       return { ok: true as const };
     }
     case 'SET_POPUP_MODE':
-      return setSettings({ popupMode: msg.mode })
-        .then(() => applyActionMode(msg.mode))
+      return (msg.mode === undefined ? getSettings() : setSettings({ popupMode: msg.mode }))
+        .then(({ popupMode }) => applyActionMode(popupMode))
         .then(() => ({ ok: true as const }));
     case 'PING':
       return { ok: true as const, data: 'pong' };

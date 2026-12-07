@@ -126,6 +126,7 @@ export interface Prompt {
 export interface Folder {
   id: string;
   name: string;
+  packId?: string;
   /** null = top-level. Unlimited nesting depth. */
   parentId: string | null;
   createdAt: number;
@@ -150,7 +151,7 @@ export interface Settings {
   theme: ThemePref;
   language: LanguagePref;
   onboardingCompletedAt: number | null;
-  /** Allowlist: hosts where the content-script UI (floating button/picker) is active. */
+  /** Built-in hosts where the floating button is enabled. */
   allowedHosts: string[];
   /** Last-used open mode for the toolbar action (default popup / window / side panel) */
   popupMode: PopupMode;
@@ -174,10 +175,9 @@ export interface BackupFile {
 export const SCHEMA_VERSION = 3 as const;
 
 /**
- * Default allowlist — well-known LLM sites where the content UI is active out of
- * the box. Keep in sync with the static content_scripts matches in
- * manifest.config.ts. User-added hosts are appended at runtime (with their own
- * per-site permission grant).
+ * Built-in LLM hosts for static content scripts. Keep in sync with the matches
+ * in manifest.config.ts. Other sites get on-demand injection via activeTab.
+ * The site toggles in Options control only the floating button.
  */
 export const DEFAULT_ALLOWED_HOSTS = [
   'chatgpt.com', 'chat.openai.com', 'claude.ai', 'gemini.google.com',
@@ -231,7 +231,7 @@ export type Message =
   | { type: 'INSERT_INTO_TAB'; promptId: string; windowId?: number }
   | { type: 'PROMPT_USED'; promptId: string; text?: string; values?: Record<string, string>; host?: string }
   | { type: 'OPEN_OPTIONS'; section?: string }
-  | { type: 'SET_POPUP_MODE'; mode: PopupMode }
+  | { type: 'SET_POPUP_MODE'; mode?: PopupMode }
   | { type: 'PING' };
 
 type MessageError = { ok: false; error: string };

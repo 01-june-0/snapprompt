@@ -83,10 +83,18 @@ function mergeUsage(prompts: StoredPrompt[], usage: Usage, legacy: boolean): Pro
   });
 }
 
+export function normalizeUsage(useCount: unknown, lastUsedAt: unknown): Pick<Prompt, 'useCount' | 'lastUsedAt'> {
+  return {
+    useCount: typeof useCount === 'number' && Number.isSafeInteger(useCount) && useCount >= 0 ? useCount : 0,
+    lastUsedAt: typeof lastUsedAt === 'number' && lastUsedAt >= 0 && lastUsedAt <= 8.64e15 ? lastUsedAt : null,
+  };
+}
+
 function usageEntries(prompts: StoredPrompt[]): Usage {
-  return Object.fromEntries(prompts
-    .filter((p) => p.useCount || p.lastUsedAt != null)
-    .map((p) => [p.id, { count: p.useCount ?? 0, lastUsedAt: p.lastUsedAt ?? null }]));
+  return Object.fromEntries(prompts.flatMap((p) => {
+    const { useCount: count, lastUsedAt } = normalizeUsage(p.useCount, p.lastUsedAt);
+    return count || lastUsedAt !== null ? [[p.id, { count, lastUsedAt }] as const] : [];
+  }));
 }
 
 function readPrompts(entries: Record<string, unknown>): StoredPrompt[] {
@@ -125,7 +133,7 @@ export function updateLibrary(update: (current: Library) => LibraryUpdate | Prom
     if (next.prompts) {
       const ids = new Set(next.prompts.map((p) => p.id));
       const nextUsage = Object.fromEntries(Object.entries(usage).filter(([id]) => ids.has(id)));
-      const imported = next.importedUsage ?? [];
+      const imported = next.importedUsage?.filter((p) => ids.has(p.id)) ?? [];
       for (const p of imported) delete nextUsage[p.id];
       if (imported.length || Object.keys(nextUsage).length !== Object.keys(usage).length) {
         patch[STORAGE_KEYS.usage] = { ...nextUsage, ...usageEntries(imported) };

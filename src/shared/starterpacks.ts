@@ -6,7 +6,7 @@
 import type { Prompt, Folder, PromptKind, NegativeStyle, ParamControl } from './types';
 import { extractVariables } from './variables';
 import { uuid } from './id';
-import { locale } from './i18n';
+import { locale, matchesTranslation } from './i18n';
 
 type Loc = { ko: string; en: string; ja: string; zh: string };
 type LocList = { ko: string[]; en: string[]; ja: string[]; zh: string[] };
@@ -334,10 +334,15 @@ export const STARTER_PACKS: StarterPack[] = [
   },
 ];
 
+export function hasStarterPack(folders: Folder[], packId: StarterPack['id']): boolean {
+  return folders.some((folder) => folder.packId === packId
+    || (folder.packId === undefined && matchesTranslation('pack.' + packId, folder.name)));
+}
+
 /** Build a folder + prompts for a pack, ready to append to storage. */
 export function buildPack(pack: StarterPack, folderName: string): { folder: Folder; prompts: Prompt[] } {
   const now = Date.now();
-  const folder: Folder = { id: uuid(), name: folderName, parentId: null, createdAt: now, order: 0 };
+  const folder: Folder = { id: uuid(), name: folderName, packId: pack.id, parentId: null, createdAt: now, order: 0 };
   const prompts: Prompt[] = pack.prompts.map((p, i) => {
     const body = L(p.body);
     return {
