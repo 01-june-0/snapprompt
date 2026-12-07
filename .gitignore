@@ -4,6 +4,7 @@ dist/
 .DS_Store
 .vite/
 *.zip
+release/
 e2e/test-results/
 e2e/playwright-report/
 e2e/screenshots/

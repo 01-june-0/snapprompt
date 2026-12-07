@@ -14,7 +14,7 @@ export default defineConfig({
   },
   build: {
     target: 'esnext',
-    sourcemap: true,
+    sourcemap: process.env.SP_SOURCEMAP !== '0' && process.env.SP_SOURCEMAP !== 'false',
   },
   server: {
     port: 5173,
