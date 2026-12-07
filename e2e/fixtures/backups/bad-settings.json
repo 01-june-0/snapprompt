@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "app": "snapprompt",
+  "exportedAt": 1700000000000,
+  "prompts": [
+    { "id": "p-settings", "title": "Settings Test", "body": "Body" }
+  ],
+  "settings": {
+    "unknownKey": "evil",
+    "__extra": 123,
+    "disabledHosts": ["evil.com"],
+    "backupFrequency": "daily",
+    "allowedHosts": ["chatgpt.com", "evil.example.com", "claude.ai", "chatgpt.com", 42, null],
+    "theme": "neon-rainbow",
+    "language": "klingon",
+    "popupMode": "fullscreen",
+    "insertionMode": "telepathy",
+    "floatingButton": "true",
+    "rememberVariableValues": 1,
+    "lastBackupAt": "yesterday",
+    "onboardingCompletedAt": -100
+  }
+}

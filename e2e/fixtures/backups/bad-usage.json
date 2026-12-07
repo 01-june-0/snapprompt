@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "app": "snapprompt",
+  "exportedAt": 1700000000000,
+  "prompts": [
+    { "id": "u-neg", "title": "Neg Usage", "body": "B", "useCount": -5, "lastUsedAt": -100 },
+    { "id": "u-float", "title": "Float Usage", "body": "B", "useCount": 3.14, "lastUsedAt": 1700000000000 },
+    { "id": "u-huge", "title": "Huge Usage", "body": "B", "useCount": 1e30, "lastUsedAt": 9e15 },
+    { "id": "u-str", "title": "String Usage", "body": "B", "useCount": "NaN", "lastUsedAt": "Infinity" },
+    { "id": "u-valid", "title": "Valid Usage", "body": "B", "useCount": 42, "lastUsedAt": 1700000000000 }
+  ]
+}

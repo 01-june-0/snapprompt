@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "app": "snapprompt",
+  "exportedAt": 1700000000000,
+  "folders": [
+    { "id": "f-ok", "name": "Valid Folder", "parentId": "missing-parent", "createdAt": 100, "order": 0 }
+  ],
+  "prompts": [
+    { "id": "p-dangle", "title": "Dangling Folder Prompt", "body": "Body", "folderId": "no-such-folder" },
+    { "id": "p-valid-folder", "title": "Valid Folder Prompt", "body": "Body", "folderId": "f-ok" }
+  ],
+  "settings": {
+    "defaultFolderId": "missing-default-folder"
+  }
+}

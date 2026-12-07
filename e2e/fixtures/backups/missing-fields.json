@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "app": "snapprompt",
+  "exportedAt": 1700000000000,
+  "prompts": [
+    null,
+    42,
+    "string-entry",
+    [],
+    { "title": "Missing id", "body": "Body" },
+    { "id": "no-title", "body": "Body" },
+    { "id": "no-body", "title": "Missing body" },
+    { "id": "valid-after-missing", "title": "Valid Survivor", "body": "Surviving body" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "app": "snapprompt",
+  "exportedAt": 1700000000000,
+  "folders": [
+    { "id": "f-rtl", "name": "مجلد\u202Eاختبار\u200B\uFEFF", "parentId": null }
+  ],
+  "prompts": [
+    {
+      "id": "p-unicode",
+      "title": "RTL \u202Eoverride\u202C & ZWSP\u200B\u200D\uFEFF 👨‍👩‍👧‍👦",
+      "body": "مرحبا {{이름}} and {{名前|テスト}} \u200F\u200B\uFEFF 🧪",
+      "folderId": "f-rtl",
+      "tags": ["\u200Bzwsp", "עברית", "日本語", "emoji🚀"],
+      "memo": "\u202Edesrever\u202C"
+    }
+  ]
+}

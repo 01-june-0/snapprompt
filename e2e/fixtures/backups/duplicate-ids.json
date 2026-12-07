@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "app": "snapprompt",
+  "exportedAt": 1700000000000,
+  "prompts": [
+    { "id": "dup-1", "title": "Dup First", "body": "First body" },
+    { "id": "dup-1", "title": "Dup Second", "body": "Second body" },
+    { "id": "dup-1", "title": "Dup Third", "body": "Third body" },
+    { "id": "unique-1", "title": "Unique", "body": "Unique body" }
+  ]
+}
