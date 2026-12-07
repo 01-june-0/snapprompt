@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "app": "snapprompt",
+  "exportedAt": 1700000000000,
+  "prompts": { "p-1": { "id": "p-1", "title": "Obj", "body": "Not array" } },
+  "folders": "not-an-array",
+  "settings": "not-an-object"
+}

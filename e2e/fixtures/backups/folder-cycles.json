@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "app": "snapprompt",
+  "exportedAt": 1700000000000,
+  "folders": [
+    { "id": "f-self", "name": "Self Cycle", "parentId": "f-self", "createdAt": 100, "order": 0 },
+    { "id": "f-2a", "name": "Two Cycle A", "parentId": "f-2b", "createdAt": 100, "order": 1 },
+    { "id": "f-2b", "name": "Two Cycle B", "parentId": "f-2a", "createdAt": 100, "order": 2 },
+    { "id": "f-3a", "name": "Three Cycle A", "parentId": "f-3b", "createdAt": 100, "order": 3 },
+    { "id": "f-3b", "name": "Three Cycle B", "parentId": "f-3c", "createdAt": 100, "order": 4 },
+    { "id": "f-3c", "name": "Three Cycle C", "parentId": "f-3a", "createdAt": 100, "order": 5 },
+    { "id": "f-tail", "name": "Tail Into 3-Cycle", "parentId": "f-3a", "createdAt": 100, "order": 6 }
+  ],
+  "prompts": [
+    { "id": "p-cycle-1", "title": "In 2-cycle", "body": "Body", "folderId": "f-2a" },
+    { "id": "p-cycle-2", "title": "In tail", "body": "Body", "folderId": "f-tail" }
+  ]
+}

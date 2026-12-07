@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "app": "snapprompt",
+  "exportedAt": 1700000000000,
+  "__proto__": { "polluted": "top" },
+  "constructor": { "prototype": { "polluted": "ctor" } },
+  "folders": [
+    { "id": "__proto__", "name": "Proto Folder", "parentId": null },
+    { "id": "constructor", "name": "Ctor Folder", "parentId": "__proto__" }
+  ],
+  "prompts": [
+    {
+      "id": "__proto__",
+      "title": "Proto ID Prompt",
+      "body": "Hello {{__proto__|safe}}",
+      "folderId": "__proto__",
+      "__proto__": { "polluted": "prompt" },
+      "presets": [
+        { "name": "proto-preset", "values": { "__proto__": "evil", "constructor": "evil" } }
+      ]
+    },
+    {
+      "id": "constructor",
+      "title": "Constructor ID Prompt",
+      "body": "Test {{constructor}}",
+      "folderId": "constructor"
+    }
+  ],
+  "settings": {
+    "__proto__": { "polluted": "settings" },
+    "constructor": { "prototype": { "polluted": "settings-ctor" } },
+    "defaultFolderId": "__proto__",
+    "language": "en"
+  }
+}

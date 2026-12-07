@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "app": "snapprompt",
+  "exportedAt": 1700000000000,
+  "prompts": [
+    { "id": 123, "title": "Num id", "body": "Body" },
+    { "id": "num-title", "title": 456, "body": "Body" },
+    { "id": "obj-body", "title": "Obj body", "body": { "text": "x" } },
+    {
+      "id": "wrong-types-1",
+      "title": "Wrong Types Prompt",
+      "body": "Use {{alpha}} and {{beta:number|1}}",
+      "kind": 999,
+      "negativePrompt": 12345,
+      "negativeStyle": "invalid-style",
+      "folderId": 42,
+      "tags": { "0": "not-array" },
+      "memo": ["array-memo"],
+      "sourceUrl": true,
+      "favorite": "yes",
+      "variables": { "bad": "not-array" },
+      "params": { "bad": "not-array" },
+      "references": "not-array",
+      "presets": 123,
+      "versions": { "bad": "not-array" },
+      "createdAt": "2024-01-01",
+      "updatedAt": -999
+    },
+    {
+      "id": "nested-garbage-1",
+      "title": "Nested Garbage Prompt",
+      "body": "Hello {{topic}}",
+      "kind": "image",
+      "tags": ["kept-tag", 123, null, {}, ["nested"]],
+      "variables": [null, 42, { "name": 123 }, { "name": "topic", "lastValue": 999 }, { "name": "stale", "lastValue": "x" }],
+      "params": [
+        null,
+        "bad",
+        { "id": 1, "token": "--ar {}" },
+        { "id": "p1", "token": null },
+        { "id": "p2", "token": "--v {}", "label": 123, "control": "slider", "value": 6, "options": ["5", 6, null], "enabled": "yes" }
+      ],
+      "references": [
+        null,
+        { "id": 1, "url": "https://example.com/a.png" },
+        { "id": "r1", "url": 999 },
+        { "id": "r2", "url": "https://example.com/ok.png", "note": false }
+      ],
+      "presets": [
+        null,
+        { "name": 123, "values": { "topic": "x" } },
+        { "name": "bad-values", "values": ["not-record"] },
+        { "name": "mixed-values", "values": { "topic": "Valid", "num": 42, "nil": null, "obj": {} } }
+      ],
+      "versions": [
+        null,
+        123,
+        { "at": "not-ts", "title": "Old", "body": "Body" },
+        { "at": -5, "title": "Neg", "body": "Body" },
+        { "at": 1000, "title": 99, "body": "Bad title" },
+        { "at": 2000, "title": "Old v1", "body": "Old body", "kind": 99, "params": "bad", "references": 123 }
+      ]
+    }
+  ]
+}

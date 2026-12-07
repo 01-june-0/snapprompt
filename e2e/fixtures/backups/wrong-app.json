@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "app": "other-extension",
+  "exportedAt": 1700000000000,
+  "prompts": [
+    { "id": "foreign-1", "title": "Foreign", "body": "Should not import" }
+  ]
+}
