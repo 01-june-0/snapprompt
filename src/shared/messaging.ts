@@ -20,17 +20,26 @@ export function onMessage(
   ) => void | Promise<MessageResponse> | MessageResponse,
 ): void {
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-    const result = handler(msg as Message, sender);
-    if (result instanceof Promise) {
-      result.then(sendResponse, (error: unknown) => {
-        sendResponse({
-          ok: false,
-          error: error instanceof StorageQuotaError ? storageErrorKey(error) : String(error),
-        } satisfies MessageResponse);
-      });
-      return true; // keep channel open for async response
+    if (msg === null || typeof msg !== 'object' || Array.isArray(msg)) {
+      sendResponse({ ok: false, error: 'common.invalidRequest' } satisfies MessageResponse);
+      return false;
     }
-    if (result !== undefined) sendResponse(result);
+    const replyError = (error: unknown) => {
+      sendResponse({
+        ok: false,
+        error: error instanceof StorageQuotaError ? storageErrorKey(error) : String(error),
+      } satisfies MessageResponse);
+    };
+    try {
+      const result = handler(msg as Message, sender);
+      if (result instanceof Promise) {
+        result.then(sendResponse, replyError);
+        return true; // keep channel open for async response
+      }
+      if (result !== undefined) sendResponse(result);
+    } catch (error) {
+      replyError(error);
+    }
     return false;
   });
 }

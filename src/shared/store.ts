@@ -246,13 +246,28 @@ export function pushVersion(versions: PromptVersion[] | undefined, v: PromptVers
 /* ---------- History: insertion log (Round D) ---------- */
 
 export async function getInsertions(): Promise<InsertionRecord[]> {
-  return getRaw<InsertionRecord[]>(STORAGE_KEYS.insertions, []);
+  const stored = await getRaw<InsertionRecord[]>(STORAGE_KEYS.insertions, []);
+  if (!Array.isArray(stored)) return [];
+  return stored.flatMap((entry): InsertionRecord[] => {
+    if (!entry || typeof entry !== 'object') return [];
+    const { id, promptId, at, title, text, values, host } = entry;
+    if (typeof id !== 'string' || typeof promptId !== 'string' || typeof at !== 'number' || typeof text !== 'string') return [];
+    return [{
+      id, promptId, at, text,
+      title: typeof title === 'string' ? title : '',
+      host: typeof host === 'string' ? host : undefined,
+      values: values && typeof values === 'object' && !Array.isArray(values)
+        ? Object.fromEntries(Object.entries(values).filter(([, value]) => typeof value === 'string'))
+        : {},
+    }];
+  });
 }
 
 export async function addInsertion(rec: InsertionRecord): Promise<void> {
   return write(async () => {
-    const list = await getInsertions();
-    await setRaw({ [STORAGE_KEYS.insertions]: [rec, ...list].slice(0, MAX_INSERTIONS) });
+    const list = await getRaw<InsertionRecord[]>(STORAGE_KEYS.insertions, []);
+    const previous = Array.isArray(list) ? list : [];
+    await setRaw({ [STORAGE_KEYS.insertions]: [rec, ...previous].slice(0, MAX_INSERTIONS) });
   });
 }
 

@@ -738,26 +738,29 @@ test.describe('A4-1: Backup Import Fuzzing', () => {
     await assertOptionsAndPopupRender(ext, optionsPage, 0, optionsErrors);
   });
 
-  // Bug: wouldCycle-empty-string-id
-  // src/shared/folders.ts:94 (`if (!candidateParent) return false;`) treats empty string ""
-  // as falsy, so a folder with id="" and parentId="" bypasses cycle breaking in mergeFolders
-  // (src/shared/backup.ts:172) and remains stored with parentId === id.
-  test.fail('handcrafted: folder with empty-string id="" and parentId="" self-cycle is repaired', async ({ ext }) => {
+  test('handcrafted: empty folder ids are rejected and empty folder references become null', async ({ ext }) => {
     await seedCleanBaseline(ext);
     const { page: optionsPage } = await openOptionsBackupTab(ext);
 
-    await uploadAndExpectToast(optionsPage, {
+    const toast = await uploadAndExpectToast(optionsPage, {
       name: 'empty-id-cycle.json',
       mimeType: 'application/json',
       buffer: Buffer.from(
         JSON.stringify({
           app: 'snapprompt',
-          folders: [{ id: '', name: 'Empty ID Folder', parentId: '' }],
-          prompts: [],
+          folders: [
+            { id: '', name: 'Empty ID Folder', parentId: '' },
+            { id: 'valid', name: 'Valid Folder', parentId: '' },
+          ],
+          prompts: [{ id: 'prompt', title: 'Prompt', body: 'Body', folderId: '' }],
         }),
       ),
     });
 
+    expect(toast).toMatch(/\+1.*invalid 1|유효하지 않은 항목 1/i);
+    const stored = await ext.readStorage(['snapprompt:folders', 'snapprompt:prompts']);
+    expect(stored['snapprompt:folders']).toMatchObject([{ id: 'valid', parentId: null }]);
+    expect(stored['snapprompt:prompts']).toMatchObject([{ id: 'prompt', folderId: null }]);
     await assertLibraryWellFormed(ext);
   });
 

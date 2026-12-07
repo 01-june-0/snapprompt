@@ -11,7 +11,7 @@ import {
   BackupImportError, buildBackup, countImportConflicts, downloadBackup, importBackup, MAX_BACKUP_BYTES,
   type ImportStrategy,
 } from '@shared/backup';
-import { flattenTree, wouldCycle, folderPath } from '@shared/folders';
+import { flattenTree, wouldCycle, folderPathMap } from '@shared/folders';
 import { search } from '@shared/search';
 import { mergePromptEdit, promptDraft, promptEdits, type PromptEdits } from '@shared/prompt-edit';
 import { STARTER_PACKS, buildPack, hasStarterPack, type StarterPack } from '@shared/starterpacks';
@@ -297,6 +297,8 @@ function PromptsManager({
     () => (query.trim() ? search(prompts, query).map((r) => r.prompt) : prompts),
     [prompts, query],
   );
+  const folderPaths = useMemo(() => folderPathMap(folders), [folders]);
+  const uncategorized = t('common.uncategorized');
   const allVisibleSelected = visible.length > 0 && visible.every((p) => selected.has(p.id));
 
   function toggle(id: string) {
@@ -395,7 +397,7 @@ function PromptsManager({
               <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} />
               <div style="flex:1;min-width:0;cursor:pointer" onClick={() => setEditing(p)}>
                 <div class="op-row-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{p.title || t('opt.prompts.untitled')}</div>
-                <div class="op-row-sub">{folderPath(folders, p.folderId)}{p.tags.length ? ' · ' + p.tags.map((tg) => '#' + tg).join(' ') : ''}</div>
+                <div class="op-row-sub">{(p.folderId && folderPaths.get(p.folderId)) || uncategorized}{p.tags.length ? ' · ' + p.tags.map((tg) => '#' + tg).join(' ') : ''}</div>
               </div>
               {p.variables.length > 0 && <span class="op-row-sub" style="flex-shrink:0;color:var(--text-accent)">{t('common.varsCount', [p.variables.length])}</span>}
               <button class="op-btn secondary sm" onClick={() => setEditing(p)}>{t('opt.prompts.edit')}</button>

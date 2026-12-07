@@ -14,6 +14,7 @@ const KNOWN_SETTINGS_KEYS = new Set([
   'popupMode',
 ]);
 const VALID_POPUP_MODES = new Set(['default', 'panel', 'window']);
+const INVALID_REQUEST = { ok: false, error: 'common.invalidRequest' };
 
 function isPlainRecord(v: unknown): v is Record<string, unknown> {
   return v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -268,11 +269,11 @@ test.describe('A4-2: Message Payload Fuzzing (Content Script -> Background)', ()
     const { page } = await ext.openMockPage('https://chatgpt.com/');
     const sender = await attachContentScriptSender(ext, page);
 
-    const payloads: unknown[] = [
-      123,
-      'PING',
-      true,
-      [],
+    for (const payload of [123, 'PING', true, []]) {
+      expect(await sender.send(payload)).toEqual(INVALID_REQUEST);
+    }
+
+    const payloads = [
       {},
       { type: '' },
       { type: 123 },
@@ -301,45 +302,30 @@ test.describe('A4-2: Message Payload Fuzzing (Content Script -> Background)', ()
 
     // Non-existent / deleted prompt IDs must not resurrect prompts
     for (const badId of ['p-deleted', 'non-existent', '', 123, null, {}]) {
-      const res = (await sender.send({
+      const res = await sender.send({
         type: 'PATCH_PROMPT',
         promptId: badId,
         patch: { rememberedValues: { name: 'Injected' } },
-      })) as { ok?: boolean };
-      expect(res?.ok).toBe(true);
+      });
+      expect(res).toEqual(typeof badId === 'string' && badId
+        ? { ok: false, error: 'common.promptDeleted' } : INVALID_REQUEST);
     }
 
     // Missing / null / empty patch on existing p-1 must fail cleanly without corrupting p-1
-    for (const badPatch of [undefined, null, 'bad', 42, {}, { rememberedValues: null }, { preset: null }]) {
-      const res = (await sender.sendFromExpression(
-        `({ type: 'PATCH_PROMPT', promptId: 'p-1', patch: ${badPatch === undefined ? 'undefined' : JSON.stringify(badPatch)} })`,
-      )) as { ok?: boolean };
-      expect(res?.ok).toBe(false);
+    for (const badPatch of [
+      undefined, null, 'bad', 42, {}, { rememberedValues: null }, { preset: null },
+      { rememberedValues: 'bad' }, { rememberedValues: { name: 999 } },
+    ]) {
+      const res = await sender.send({ type: 'PATCH_PROMPT', promptId: 'p-1', patch: badPatch });
+      expect(res).toEqual(INVALID_REQUEST);
     }
 
-    // String rememberedValues ('bad') does not throw Object.hasOwn, but is harmless (leaves variables unchanged)
-    const strRemembered = (await sender.send({
-      type: 'PATCH_PROMPT',
-      promptId: 'p-1',
-      patch: { rememberedValues: 'bad' },
-    })) as { ok?: boolean };
-    expect(typeof strRemembered?.ok).toBe('boolean');
-
-    // Non-string rememberedValues value is ignored
-    const nonStringVar = (await sender.send({
-      type: 'PATCH_PROMPT',
-      promptId: 'p-1',
-      patch: { rememberedValues: { name: 999 } },
-    })) as { ok?: boolean };
-    expect(nonStringVar?.ok).toBe(true);
-
-    // __proto__ / constructor keys inside rememberedValues & valid preset
-    await sender.sendRawJson(
+    expect(await sender.sendRawJson(
       '{"type":"PATCH_PROMPT","promptId":"p-1","patch":{"rememberedValues":{"__proto__":"evil","constructor":"evil","toString":"evil"}}}',
-    );
-    await sender.sendRawJson(
+    )).toEqual(INVALID_REQUEST);
+    expect(await sender.sendRawJson(
       '{"type":"PATCH_PROMPT","promptId":"p-1","patch":{"preset":{"name":"SafePreset","values":{"__proto__":"evil","name":"Bob"}}}}',
-    );
+    )).toEqual(INVALID_REQUEST);
 
     const stored = (await ext.readStorage('snapprompt:prompts'))['snapprompt:prompts'] as Array<{
       id: string;
@@ -394,11 +380,12 @@ test.describe('A4-2: Message Payload Fuzzing (Content Script -> Background)', ()
     const { page } = await ext.openMockPage('https://chatgpt.com/');
     const sender = await attachContentScriptSender(ext, page);
 
-    // Extra __proto__ / constructor properties on valid SAVE_PROMPT do not pollute
-    const protoSave = (await sender.sendRawJson(
+    const before = await ext.readStorage('snapprompt:prompts');
+    const protoSave = await sender.sendRawJson(
       '{"type":"SAVE_PROMPT","prompt":{"title":"Proto Safe","body":"Body","folderId":null,"tags":[],"memo":null,"sourceUrl":null,"__proto__":{"polluted":true},"constructor":{"prototype":{"polluted":true}}}}',
-    )) as { ok?: boolean };
-    expect(protoSave?.ok).toBe(true);
+    );
+    expect(protoSave).toEqual(INVALID_REQUEST);
+    expect(await ext.readStorage('snapprompt:prompts')).toEqual(before);
 
     await assertStorageWellFormed(ext);
     await assertSwAliveAndUiHealthy(ext, sender);
@@ -410,11 +397,15 @@ test.describe('A4-2: Message Payload Fuzzing (Content Script -> Background)', ()
     const { page } = await ext.openMockPage('https://chatgpt.com/');
     const sender = await attachContentScriptSender(ext, page);
 
-    // PROMPT_USED without text for deleted/bad id
-    for (const badId of ['p-deleted', 'missing', 123, null]) {
-      const res = (await sender.send({ type: 'PROMPT_USED', promptId: badId })) as { ok?: boolean };
-      expect(res?.ok).toBe(true);
+    const historyKeys = ['snapprompt:usage', 'snapprompt:insertions'];
+    const before = await ext.readStorage(historyKeys);
+    for (const missingId of ['p-deleted', 'missing']) {
+      expect(await sender.send({ type: 'PROMPT_USED', promptId: missingId })).toEqual({ ok: true });
     }
+    for (const badId of [undefined, '', ' ', 123, null]) {
+      expect(await sender.send({ type: 'PROMPT_USED', promptId: badId })).toEqual(INVALID_REQUEST);
+    }
+    expect(await ext.readStorage(historyKeys)).toEqual(before);
 
     // INSERT_INTO_TAB malformed inputs
     const insertCases = [
@@ -492,18 +483,12 @@ test.describe('A4-2: Message Payload Fuzzing (Content Script -> Background)', ()
     await sender.close();
   });
 
-  // ---- Known product bugs exposed on current main (marked test.fail) ----
-
-  // Bug: onMessage-sync-throw-no-response
-  // src/shared/messaging.ts:23 does not wrap handler(msg, sender) in try/catch, and
-  // src/background/index.ts:132 (switch msg.type) and 196-199 (savePagePrompt destructuring + extractVariables(body))
-  // throw synchronous TypeErrors before returning a Promise, leaving sendResponse uncalled (caller gets undefined).
-  test.fail('BUG(onMessage-sync-throw-no-response): null msg and malformed SAVE_PROMPT return {ok:false} instead of closing channel', async ({ ext }) => {
+  test('null messages and malformed SAVE_PROMPT receive an invalid request response', async ({ ext }) => {
     await seedMessageBaseline(ext);
     const { page } = await ext.openMockPage('https://chatgpt.com/');
     const sender = await attachContentScriptSender(ext, page);
 
-    const syncCrashPayloads: unknown[] = [
+    const invalidPayloads = [
       null,
       { type: 'SAVE_PROMPT' },
       { type: 'SAVE_PROMPT', prompt: null },
@@ -512,20 +497,16 @@ test.describe('A4-2: Message Payload Fuzzing (Content Script -> Background)', ()
       { type: 'SAVE_PROMPT', prompt: { title: 'Num body', body: 123, folderId: null, tags: [], memo: null, sourceUrl: null } },
     ];
 
-    for (const p of syncCrashPayloads) {
-      const res = (await sender.send(p)) as { ok?: boolean; error?: string };
-      expect(res?.ok).toBe(false);
-      expect(typeof res?.error).toBe('string');
+    const before = await ext.readStorage('snapprompt:prompts');
+    for (const payload of invalidPayloads) {
+      expect(await sender.send(payload)).toEqual(INVALID_REQUEST);
     }
+    expect(await ext.readStorage('snapprompt:prompts')).toEqual(before);
 
     await sender.close();
   });
 
-  // Bug: patch-prompt-unvalidated-preset
-  // src/background/index.ts:188-190 writes unvalidated patch.preset directly into prompts[index].presets,
-  // allowing string preset (auto-boxed destructuring -> {}), non-string preset.name, non-object preset.values,
-  // and non-string preset.values entries.
-  test.fail('BUG(patch-prompt-unvalidated-preset): PATCH_PROMPT rejects malformed presets and non-string values', async ({ ext }) => {
+  test('PATCH_PROMPT rejects malformed presets and non-string values', async ({ ext }) => {
     await seedMessageBaseline(ext);
     const { page } = await ext.openMockPage('https://chatgpt.com/');
     const sender = await attachContentScriptSender(ext, page);
@@ -536,28 +517,28 @@ test.describe('A4-2: Message Payload Fuzzing (Content Script -> Background)', ()
       { name: 'bad-vals', values: { name: 123, extra: null, nested: { a: 1 } } },
       {},
     ];
+    const before = await ext.readStorage('snapprompt:prompts');
     for (const preset of badPresets) {
-      const res = (await sender.send({
+      const res = await sender.send({
         type: 'PATCH_PROMPT',
         promptId: 'p-1',
         patch: { preset },
-      })) as { ok?: boolean };
-      expect(res?.ok).toBe(false);
+      });
+      expect(res).toEqual(INVALID_REQUEST);
     }
+    expect(await ext.readStorage('snapprompt:prompts')).toEqual(before);
 
     await assertStorageWellFormed(ext);
     await sender.close();
   });
 
-  // Bug: save-prompt-unvalidated-fields
-  // src/background/index.ts:196-203 persists unvalidated SAVE_PROMPT fields (number title, string tags,
-  // missing tags/title, array memo, boolean sourceUrl) directly to storage, crashing Popup & Options UI.
-  test.fail('BUG(save-prompt-unvalidated-fields): SAVE_PROMPT rejects wrong field types and keeps library/UI intact', async ({ ext }) => {
+  test('SAVE_PROMPT rejects wrong field types and keeps library/UI intact', async ({ ext }) => {
     await seedMessageBaseline(ext);
     const { page } = await ext.openMockPage('https://chatgpt.com/');
     const sender = await attachContentScriptSender(ext, page);
 
-    const res1 = (await sender.send({
+    const before = await ext.readStorage('snapprompt:prompts');
+    const res1 = await sender.send({
       type: 'SAVE_PROMPT',
       prompt: {
         title: 123,
@@ -567,28 +548,27 @@ test.describe('A4-2: Message Payload Fuzzing (Content Script -> Background)', ()
         memo: ['bad'],
         sourceUrl: false,
       },
-    })) as { ok?: boolean };
-    expect(res1?.ok).toBe(false);
+    });
+    expect(res1).toEqual(INVALID_REQUEST);
 
-    const res2 = (await sender.send({
+    const res2 = await sender.send({
       type: 'SAVE_PROMPT',
       prompt: { body: 'Missing required fields' },
-    })) as { ok?: boolean };
-    expect(res2?.ok).toBe(false);
+    });
+    expect(res2).toEqual(INVALID_REQUEST);
+    expect(await ext.readStorage('snapprompt:prompts')).toEqual(before);
 
     await assertStorageWellFormed(ext);
     await assertSwAliveAndUiHealthy(ext, sender);
     await sender.close();
   });
 
-  // Bug: save-prompt-dangling-folder
-  // src/background/index.ts:196-203 stores an arbitrary folderId without checking that the folder exists.
-  test.fail('BUG(save-prompt-dangling-folder): SAVE_PROMPT rejects or clears dangling folderId', async ({ ext }) => {
+  test('SAVE_PROMPT saves a prompt with a dangling folderId as uncategorized', async ({ ext }) => {
     await seedMessageBaseline(ext);
     const { page } = await ext.openMockPage('https://chatgpt.com/');
     const sender = await attachContentScriptSender(ext, page);
 
-    await sender.send({
+    const res = await sender.send({
       type: 'SAVE_PROMPT',
       prompt: {
         title: 'Dangling Folder',
@@ -599,45 +579,75 @@ test.describe('A4-2: Message Payload Fuzzing (Content Script -> Background)', ()
         sourceUrl: null,
       },
     });
+    expect(res).toEqual({ ok: true });
 
+    const stored = await ext.readStorage('snapprompt:prompts');
+    expect(stored['snapprompt:prompts']).toMatchObject([
+      { title: 'Dangling Folder', folderId: null },
+      { id: 'p-1', folderId: 'f-1' },
+    ]);
     await assertStorageWellFormed(ext, { checkFolderId: true });
     await sender.close();
   });
 
-  // Bug: prompt-used-unvalidated-insertion
-  // src/background/index.ts:139-148 writes non-string text, non-record values, and non-string host
-  // into snapprompt:insertions, which crashes Options History tab (src/options/Options.tsx:556 r.text.slice).
-  test.fail('BUG(prompt-used-unvalidated-insertion): PROMPT_USED validates text, values, and host before logging', async ({ ext }) => {
+  test('PROMPT_USED validates text, values, and host before writing usage or history', async ({ ext }) => {
     await seedMessageBaseline(ext);
     const { page } = await ext.openMockPage('https://chatgpt.com/');
     const sender = await attachContentScriptSender(ext, page);
 
-    const res = (await sender.send({
-      type: 'PROMPT_USED',
-      promptId: 'p-1',
-      text: 12345,
-      values: 'not-a-record',
-      host: { bad: true },
-    })) as { ok?: boolean };
-    expect(res?.ok).toBe(false);
+    const historyKeys = ['snapprompt:usage', 'snapprompt:insertions'];
+    const before = await ext.readStorage(historyKeys);
+    for (const fields of [
+      { text: 12345, values: 'not-a-record', host: { bad: true } },
+      { text: 12345 }, { text: null }, { values: [] }, { values: null },
+      { values: { name: 12345 } }, { host: { bad: true } }, { host: null },
+    ]) {
+      const res = await sender.send({ type: 'PROMPT_USED', promptId: 'p-1', text: 'Valid text', ...fields });
+      expect(res).toEqual(INVALID_REQUEST);
+    }
+    expect(await ext.readStorage(historyKeys)).toEqual(before);
 
     await assertStorageWellFormed(ext);
     await assertSwAliveAndUiHealthy(ext, sender);
     await sender.close();
   });
 
-  // Bug: set-popup-mode-unvalidated
-  // src/background/index.ts:161-164 stores arbitrary invalid mode strings/numbers into
-  // snapprompt:settings.popupMode and clears the toolbar popup action.
-  test.fail('BUG(set-popup-mode-unvalidated): SET_POPUP_MODE rejects invalid mode values', async ({ ext }) => {
+  test('Options History displays usable entries when legacy insertion data is malformed', async ({ ext }) => {
+    await seedMessageBaseline(ext);
+    const shared = { at: Date.now(), promptId: 'p-1', title: 'Prompt One' };
+    await ext.writeStorage({
+      'snapprompt:insertions': [
+        { ...shared, id: 'bad-text', text: 12345, values: {}, host: 'bad-text.example' },
+        null,
+        { ...shared, id: 'bad-metadata', text: 'Usable legacy text', values: 'not-a-record', host: { bad: true } },
+        { ...shared, id: 'valid', text: 'Valid history text', values: { name: 'Alice' }, host: 'chatgpt.com' },
+      ],
+    });
+
+    const options = await ext.openExtensionPage('src/options/index.html');
+    const errors: string[] = [];
+    options.on('pageerror', (error) => errors.push(error.message));
+    await options.getByRole('button', { name: 'History', exact: true }).click();
+    const rows = options.locator('.op-list .op-row');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toContainText('Usable legacy text');
+    await expect(rows.nth(0).locator('.op-row-sub')).toHaveCount(1);
+    await expect(rows.nth(1)).toContainText('Valid history text');
+    await expect(rows.nth(1)).toContainText('chatgpt.com');
+    expect(errors).toEqual([]);
+  });
+
+  test('SET_POPUP_MODE rejects invalid mode values and preserves saved settings', async ({ ext }) => {
     await seedMessageBaseline(ext);
     const { page } = await ext.openMockPage('https://chatgpt.com/');
     const sender = await attachContentScriptSender(ext, page);
 
-    for (const badMode of ['invalid-mode', 123, null, '__proto__']) {
-      const res = (await sender.send({ type: 'SET_POPUP_MODE', mode: badMode })) as { ok?: boolean };
-      expect(res?.ok).toBe(false);
+    const before = await ext.readStorage('snapprompt:settings');
+    for (const badMode of ['invalid-mode', 123, null, '__proto__', {}]) {
+      const res = await sender.send({ type: 'SET_POPUP_MODE', mode: badMode });
+      expect(res).toEqual(INVALID_REQUEST);
     }
+    expect(await ext.readStorage('snapprompt:settings')).toEqual(before);
 
     await assertStorageWellFormed(ext);
     await sender.close();

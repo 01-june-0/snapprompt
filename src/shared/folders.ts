@@ -48,7 +48,22 @@ export function flattenTree(folders: Folder[]): FolderNode[] {
 /** Human-readable path. Null or missing IDs use the localized uncategorized label. */
 export function folderPath(folders: Folder[], id: string | null): string {
   if (!id) return t('common.uncategorized');
+  return pathFromIndex(new Map(folders.map((f) => [f.id, f])), id) || t('common.uncategorized');
+}
+
+/** Look up named paths by folder ID. Missing and empty paths use the caller's localized fallback. */
+export function folderPathMap(folders: Folder[]): Map<string, string> {
   const byId = new Map(folders.map((f) => [f.id, f]));
+  const paths = new Map<string, string>();
+  for (const id of byId.keys()) {
+    if (!id) continue;
+    const path = pathFromIndex(byId, id);
+    if (path) paths.set(id, path);
+  }
+  return paths;
+}
+
+function pathFromIndex(byId: Map<string, Folder>, id: string): string {
   const parts: string[] = [];
   let cur = byId.get(id);
   let guard = 0;
@@ -56,7 +71,7 @@ export function folderPath(folders: Folder[], id: string | null): string {
     parts.unshift(cur.name);
     cur = cur.parentId ? byId.get(cur.parentId) : undefined;
   }
-  return parts.join(' / ') || t('common.uncategorized');
+  return parts.join(' / ');
 }
 
 /** All descendant folder ids of `id` (exclusive of `id`). */
@@ -91,8 +106,8 @@ export function selfAndDescendants(folders: Folder[], id: string): Set<string> {
 
 /** Would making `candidateParent` the parent of `id` create a cycle? */
 export function wouldCycle(folders: Folder[], id: string, candidateParent: string | null): boolean {
-  if (!candidateParent) return false;
   if (candidateParent === id) return true;
+  if (!candidateParent) return false;
   return descendantIds(folders, id).has(candidateParent);
 }
 

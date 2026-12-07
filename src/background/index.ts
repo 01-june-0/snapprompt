@@ -145,6 +145,11 @@ onMessage((msg: Message, sender) => {
       return savePagePrompt(msg.prompt).then(() => ({ ok: true as const }));
     case 'PROMPT_USED': {
       const { promptId, text, values, host } = msg;
+      if (!isNonEmptyString(promptId) || (text !== undefined && typeof text !== 'string')
+        || (values !== undefined && (!isRecord(values) || Object.values(values).some((value) => typeof value !== 'string')))
+        || (host !== undefined && typeof host !== 'string')) {
+        return { ok: false as const, error: 'common.invalidRequest' };
+      }
       const work = recordUsage(promptId).then(async () => {
         if (text === undefined) return;
         const prompts = await getPrompts();
@@ -166,6 +171,9 @@ onMessage((msg: Message, sender) => {
       return { ok: true as const };
     }
     case 'SET_POPUP_MODE':
+      if (msg.mode !== undefined && msg.mode !== 'default' && msg.mode !== 'window' && msg.mode !== 'panel') {
+        return { ok: false as const, error: 'common.invalidRequest' };
+      }
       return (msg.mode === undefined ? getSettings() : setSettings({ popupMode: msg.mode }))
         .then(({ popupMode }) => applyActionMode(popupMode))
         .then(() => ({ ok: true as const }));
@@ -236,11 +244,14 @@ function patchPagePrompt(promptId: string, patch: PagePromptPatch): Promise<bool
 
 function savePagePrompt({ title, body, folderId, tags, memo, sourceUrl }: NewPagePrompt): Promise<void> {
   const now = Date.now();
-  const prompt: Prompt = {
-    id: uuid(), title, body, folderId, tags, memo, sourceUrl, variables: extractVariables(body),
+  const prompt: Omit<Prompt, 'folderId'> = {
+    id: uuid(), title, body, tags, memo, sourceUrl, variables: extractVariables(body),
     favorite: false, createdAt: now, updatedAt: now, lastUsedAt: null, useCount: 0,
   };
-  return updateLibrary(({ prompts }) => ({ prompts: [prompt, ...prompts] }));
+  return updateLibrary(({ prompts, folders }) => {
+    const resolvedFolderId = folders.some((folder) => folder.id === folderId) ? folderId : null;
+    return { prompts: [{ ...prompt, folderId: resolvedFolderId }, ...prompts] };
+  });
 }
 
 async function insertIntoTab(promptId: string, windowId?: number): Promise<InsertResponse> {

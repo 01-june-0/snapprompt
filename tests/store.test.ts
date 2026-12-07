@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  ensureSchema, getFolders, getPrompts, getSnapshots, maybeSnapshot, recordUsage, restoreSnapshot,
+  ensureSchema, getFolders, getInsertions, getPrompts, getSnapshots, maybeSnapshot, recordUsage, restoreSnapshot,
   setFolders, setPrompts, storageErrorKey, StorageQuotaError, subscribe, takeSnapshot, updateLibrary,
 } from '@shared/store';
 import { SCHEMA_VERSION, STORAGE_KEYS as keys, type Folder, type Prompt, type Snapshot } from '@shared/types';
@@ -57,6 +57,21 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+it('normalizes legacy insertion records on read', async () => {
+  const base = { promptId: 'p', at: now, title: 'Prompt', text: 'Used prompt' };
+  const { local } = installChromeStorage({ initial: { [keys.insertions]: [
+    null,
+    { ...base, id: 'bad-text', text: 1 },
+    { ...base, id: 'bad-metadata', host: {}, values: ['bad'] },
+    { ...base, id: 'partial-values', host: 'chatgpt.com', values: { name: 'Alice', count: 1 } },
+  ] } });
+  expect(await getInsertions()).toEqual([
+    { ...base, id: 'bad-metadata', values: {} },
+    { ...base, id: 'partial-values', host: 'chatgpt.com', values: { name: 'Alice' } },
+  ]);
+  expect(local.set).not.toHaveBeenCalled();
 });
 
 describe('v2 to v3 migration', () => {

@@ -85,7 +85,7 @@ export function normalizePrompt(raw: unknown, now = Date.now()): Prompt | null {
     body: raw.body,
     ...normalizeContent(raw),
     variables: [],
-    folderId: stringOrNull(raw.folderId),
+    folderId: stringOrNull(raw.folderId) || null,
     tags: strings(raw.tags),
     memo: stringOrNull(raw.memo),
     sourceUrl: stringOrNull(raw.sourceUrl),
@@ -220,12 +220,12 @@ export async function importBackup(
     .map((prompt) => normalizePrompt(prompt, now)).filter((prompt) => prompt !== null);
   const incomingFolders = new Map<string, Folder>();
   for (const folder of file.folders.slice(0, MAX_IMPORT_FOLDERS)) {
-    if (!isRecord(folder) || typeof folder.id !== 'string' || typeof folder.name !== 'string') continue;
+    if (!isRecord(folder) || typeof folder.id !== 'string' || !folder.id || typeof folder.name !== 'string') continue;
     if (incomingFolders.has(folder.id)) continue;
     incomingFolders.set(folder.id, {
       id: folder.id,
       name: folder.name,
-      parentId: stringOrNull(folder.parentId),
+      parentId: stringOrNull(folder.parentId) || null,
       createdAt: isTimestamp(folder.createdAt) ? folder.createdAt : now,
       order: typeof folder.order === 'number' && Number.isFinite(folder.order) ? folder.order : 0,
       packId: stringOrNull(folder.packId) ?? undefined,
