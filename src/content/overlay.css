@@ -18,7 +18,7 @@
   z-index: 2147483646;
   display: flex; justify-content: center;
 }
-[data-theme="dark"] .sp-backdrop { background: rgba(0,0,0,.6); }
+:host([data-theme="dark"]) .sp-backdrop { background: rgba(0,0,0,.6); }
 .sp-backdrop.top { align-items: flex-start; padding-top: 12vh; }
 .sp-backdrop.center { align-items: center; }
 
@@ -235,8 +235,8 @@
 }
 .sp-warn .ico { color: var(--warning-700); flex-shrink: 0; margin-top: 1px; }
 .sp-warn b { font-weight: var(--weight-semi); }
-[data-theme="dark"] .sp-warn { color: #FCD34D; }
-[data-theme="dark"] .sp-warn .ico { color: var(--warning-500); }
+:host([data-theme="dark"]) .sp-warn { color: #FCD34D; }
+:host([data-theme="dark"]) .sp-warn .ico { color: var(--warning-500); }
 
 /* Floating button */
 .sp-fab {

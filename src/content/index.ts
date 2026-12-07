@@ -7,9 +7,10 @@ import tokensCss from '@shared/tokens.css?inline';
 import overlayCss from './overlay.css?inline';
 import { ContentApp, openPicker, openSave, insertPromptById, floatingEnabled, floatingTarget } from './ui';
 import { onMessage } from '@shared/messaging';
-import { applyTheme } from '@shared/theme';
+import { applyTheme, watchSystemTheme } from '@shared/theme';
 import { setLocale } from '@shared/i18n';
 import { getSettings, subscribe } from '@shared/store';
+import type { ThemePref } from '@shared/types';
 import { startFocusTracking, isEditable } from './insertion';
 
 // Allowlist (F9.9): this script is statically declared only on the built-in
@@ -17,23 +18,24 @@ import { startFocusTracking, isEditable } from './insertion';
 // allowedHosts (self-gated, so toggling a site off applies immediately). On any
 // other site the script is injected on demand by the background (right-click /
 // shortcut), where explicit actions still run — see the onMessage note below.
-let siteAllowed = false;
 function hostMatches(hosts: string[]): boolean {
   const h = location.hostname;
   return hosts.some((d) => !!d && (h === d || h.endsWith('.' + d)));
 }
-
-// resolve UI language + allowlist state from settings (and keep in sync)
-getSettings().then((s) => {
-  setLocale(s.language);
-  siteAllowed = hostMatches(s.allowedHosts);
-});
 
 // Track the page's last-focused editable from the start so the popup can
 // insert into it even after the popup steals focus. Cheap, runs on every page.
 startFocusTracking();
 
 const HOST_ID = 'snapprompt-root';
+let theme: ThemePref = 'system';
+let stopWatchingTheme: (() => void) | undefined;
+
+function applyOverlayTheme(host: HTMLElement) {
+  applyTheme(theme, host);
+  stopWatchingTheme?.();
+  stopWatchingTheme = watchSystemTheme(theme, host);
+}
 
 function mount(): ShadowRoot {
   let host = document.getElementById(HOST_ID);
@@ -54,7 +56,7 @@ function mount(): ShadowRoot {
 
   // theme: set data-theme on the HOST element so `:host([data-theme="dark"])`
   // in tokens.css resolves and its custom properties inherit into the shadow tree.
-  getSettings().then((s) => applyTheme(s.theme, host as HTMLElement));
+  applyOverlayTheme(host);
 
   render(h(ContentApp, null), mountPoint);
   return shadow;
@@ -98,13 +100,20 @@ function positionFloat() {
   floatingTarget.value = { x, y };
 }
 
-getSettings().then((s) => (floatingEnabled.value = s.floatingButton && hostMatches(s.allowedHosts)));
-subscribe(() => getSettings().then((s) => {
-  siteAllowed = hostMatches(s.allowedHosts);
-  floatingEnabled.value = s.floatingButton && siteAllowed;
+async function refreshSettings() {
+  const s = await getSettings();
+  if (theme !== s.theme) {
+    theme = s.theme;
+    const host = document.getElementById(HOST_ID);
+    if (host) applyOverlayTheme(host);
+  }
+  floatingEnabled.value = s.floatingButton && hostMatches(s.allowedHosts);
   setLocale(s.language);
   if (!floatingEnabled.value) { floatEl = null; floatingTarget.value = null; }
-}));
+}
+
+void refreshSettings();
+subscribe(refreshSettings);
 
 document.addEventListener('focusin', () => {
   if (!floatingEnabled.value) return;

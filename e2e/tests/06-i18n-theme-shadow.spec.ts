@@ -166,4 +166,33 @@ test.describe('9. 4 Languages x Light/Dark Theme & Shadow DOM Propagation', () =
     expect(state.hostTheme).toBe('dark');
     expect(state.pickerBg).toBe('rgb(19, 24, 38)');
   });
+
+  test('mounted save modal follows system theme and styles its dark backdrop and duplicate warning', async ({ ext }) => {
+    const body = 'Duplicate warning sample';
+    await ext.writeStorage({
+      'snapprompt:settings': { theme: 'system' },
+      'snapprompt:prompts': [{ id: 'p-duplicate', title: 'Duplicate', body, tags: [] }],
+    });
+    const { page, tabId } = await ext.openMockPage('https://chatgpt.com/');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await ext.sendToTab(tabId, { type: 'SAVE_SELECTION', text: body, sourceUrl: page.url() });
+    const host = page.locator('#snapprompt-root');
+    const backdrop = host.locator('.sp-backdrop');
+    const warning = host.locator('.sp-warn');
+    await expect(warning).toBeVisible();
+    await expect(host).toHaveAttribute('data-theme', 'light');
+    await expect(backdrop).toHaveCSS('background-color', 'rgba(15, 23, 42, 0.45)');
+
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(host).toHaveAttribute('data-theme', 'dark');
+    await expect(backdrop).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.6)');
+    await expect(warning).toHaveCSS('color', 'rgb(252, 211, 77)');
+    await expect(warning.locator('.ico')).toHaveCSS('color', 'rgb(245, 158, 11)');
+
+    await ext.writeStorage({ 'snapprompt:settings': { theme: 'light' } });
+    await expect(host).toHaveAttribute('data-theme', 'light');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(host).toHaveAttribute('data-theme', 'light');
+  });
 });

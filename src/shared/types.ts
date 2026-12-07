@@ -223,12 +223,17 @@ export const DEFAULT_SETTINGS: Settings = {
 /* Messaging protocol (background <-> content <-> popup/options)       */
 /* ------------------------------------------------------------------ */
 
+export type PagePromptPatch = { rememberedValues: Record<string, string> } | { preset: VariablePreset };
+export type NewPagePrompt = Pick<Prompt, 'title' | 'body' | 'folderId' | 'tags' | 'memo' | 'sourceUrl'>;
+
 export type Message =
   | { type: 'OPEN_PICKER' }
   | { type: 'SAVE_SELECTION'; text: string; sourceUrl: string }
   | { type: 'CAPTURE_AND_SAVE' }
   | { type: 'INSERT_PROMPT'; promptId: string }
   | { type: 'INSERT_INTO_TAB'; promptId: string; windowId?: number }
+  | { type: 'PATCH_PROMPT'; promptId: string; patch: PagePromptPatch }
+  | { type: 'SAVE_PROMPT'; prompt: NewPagePrompt }
   | { type: 'PROMPT_USED'; promptId: string; text?: string; values?: Record<string, string>; host?: string }
   | { type: 'OPEN_OPTIONS'; section?: string }
   | { type: 'SET_POPUP_MODE'; mode: PopupMode }

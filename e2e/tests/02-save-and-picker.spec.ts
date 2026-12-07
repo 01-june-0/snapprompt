@@ -212,6 +212,7 @@ test.describe('2. Save & 3. Picker Insertion', () => {
       };
     });
 
+    expect(result.beforeInputs).toEqual([expect.objectContaining({ inputType: 'insertText' })]);
     expect(result.inputs.some((e) => e.type === 'input' && e.inputType === 'insertText')).toBe(true);
     expect(result.text).toBe('Hello GAMMA world');
     expect(result.anchorOffset).toBe(6 + insertedBody.length);

@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures/extension';
+import type { Prompt } from '../../src/shared/types';
 
 test.describe('4. Variable Modal & 5. Image/Video Prompt Assembly', () => {
   test('renders text/select/date/number/color/code/boolean, resolves {{#if}}, and inserts assembled text', async ({ ext }) => {
@@ -130,6 +131,64 @@ test.describe('4. Variable Modal & 5. Image/Video Prompt Assembly', () => {
     await modal.locator('.sp-modal-foot button.sp-btn.primary').click();
     await expect(modal).toBeHidden();
     expect(await page.locator('#editor').inputValue()).toBe('Topic=Quantum');
+  });
+
+  test('saving modal values preserves concurrent prompt edits and does not resurrect a deleted prompt', async ({ ext }) => {
+    const key = 'snapprompt:prompts';
+    const original: Prompt = {
+      id: 'p-modal-race', title: 'Modal Race', body: 'Original {{name}}', variables: [],
+      folderId: null, tags: [], memo: null, sourceUrl: null, favorite: false,
+      createdAt: 1, updatedAt: 1, lastUsedAt: null, useCount: 0,
+    };
+    await ext.writeStorage({ [key]: [original], 'snapprompt:settings': { rememberVariableValues: true, language: 'en' } });
+
+    const { page, tabId } = await ext.openMockPage('https://chatgpt.com/ce');
+    const editor = page.locator('#editor');
+    const modal = page.locator('#snapprompt-root .sp-modal');
+    const nameField = modal.locator('.sp-field').filter({ hasText: '{{name}}' }).locator('input');
+    const insert = modal.locator('.sp-modal-foot button.sp-btn.primary');
+
+    await editor.evaluate((el) => {
+      el.textContent = 'A  B';
+      el.focus();
+      window.getSelection()!.collapse(el.firstChild!, 2);
+    });
+    await ext.sendToTab(tabId, { type: 'INSERT_PROMPT', promptId: original.id });
+    await expect(modal).toBeVisible();
+    await nameField.fill('Ada');
+
+    const updatedBody = 'Edited {{name|Current default}} {{new}}';
+    const versions = [{ title: original.title, body: original.body, at: 1 }];
+    const concurrentPreset = { name: 'From another tab', values: { name: 'Grace' } };
+    await ext.writeStorage({
+      [key]: [{ ...original, body: updatedBody, versions, updatedAt: 2, presets: [concurrentPreset] }],
+    });
+    await modal.locator('.sp-presetbar .sp-btn.ghost').click();
+    await modal.getByPlaceholder('Preset name').fill('From this modal');
+    await modal.locator('.sp-presetbar .sp-btn.primary').click();
+    await expect(modal.getByPlaceholder('Preset name')).toBeHidden();
+    await insert.click();
+    await expect(modal).toBeHidden();
+    await expect(editor).toHaveText('A Original Ada B');
+
+    const [saved] = (await ext.readStorage<Record<string, Prompt[]>>(key))[key];
+    expect(saved).toMatchObject({
+      body: updatedBody, versions, updatedAt: 2,
+      variables: [
+        { name: 'name', defaultValue: 'Current default', lastValue: 'Ada' },
+        { name: 'new', lastValue: null },
+      ],
+      presets: [concurrentPreset, { name: 'From this modal', values: { name: 'Ada' } }],
+    });
+
+    await editor.focus();
+    await ext.sendToTab(tabId, { type: 'INSERT_PROMPT', promptId: original.id });
+    await expect(nameField).toHaveValue('Ada');
+    await nameField.fill('Lin');
+    await ext.writeStorage({ [key]: [] });
+    await insert.click();
+    await expect(modal).toBeHidden();
+    expect((await ext.readStorage<Record<string, Prompt[]>>(key))[key]).toEqual([]);
   });
 
   test('image prompt assembles [ref] [body] [--params] [neg] with mj negativeStyle and param toggling', async ({ ext }) => {
