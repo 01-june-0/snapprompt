@@ -254,6 +254,62 @@ function globToRegExp(pattern) {
 /* Audit                                                              */
 /* ------------------------------------------------------------------ */
 
+function auditManifestLocales(manifest, fileList, extract) {
+  const errors = [];
+  const manifestKeys = new Set(
+    Array.from(JSON.stringify(manifest).matchAll(/__MSG_([a-zA-Z0-9_@]+?)__/g), ([, key]) => key),
+  );
+  const englishPath = '_locales/en/messages.json';
+  const catalogPaths = new Set([
+    englishPath,
+    '_locales/ko/messages.json',
+    '_locales/ja/messages.json',
+    '_locales/zh_CN/messages.json',
+    ...fileList.filter((file) => /^_locales\/[^/]+\/messages\.json$/.test(file)),
+  ]);
+  let englishKeys;
+
+  for (const catalogPath of catalogPaths) {
+    const raw = extract(catalogPath);
+    if (!raw) {
+      errors.push(`${catalogPath} is missing from the zip.`);
+      continue;
+    }
+
+    let catalog;
+    try {
+      catalog = JSON.parse(raw.toString('utf8'));
+    } catch (err) {
+      errors.push(`${catalogPath} is not valid JSON: ${err.message}`);
+      continue;
+    }
+    if (catalog === null || typeof catalog !== 'object' || Array.isArray(catalog)) {
+      errors.push(`${catalogPath} must contain a JSON object.`);
+      continue;
+    }
+
+    const keys = new Set(Object.keys(catalog));
+    const missingManifestKeys = [...manifestKeys].filter((key) => !keys.has(key));
+    if (missingManifestKeys.length) {
+      errors.push(`${catalogPath} is missing manifest message keys: ${missingManifestKeys.join(', ')}.`);
+    }
+
+    if (catalogPath === englishPath) {
+      englishKeys = keys;
+    } else if (englishKeys) {
+      const missing = [...englishKeys].filter((key) => !keys.has(key));
+      const extra = [...keys].filter((key) => !englishKeys.has(key));
+      if (missing.length || extra.length) {
+        errors.push(
+          `${catalogPath} keys differ from en: missing [${missing.join(', ')}], extra [${extra.join(', ')}].`,
+        );
+      }
+    }
+  }
+
+  return errors;
+}
+
 function auditZip(zipPath, expectedVersion) {
   const errors = [];
   const { entries, extract } = readZip(zipPath);
@@ -274,6 +330,8 @@ function auditZip(zipPath, expectedVersion) {
     errors.push(`manifest.json is not valid JSON: ${err.message}`);
     return { errors, fileList, manifest: null };
   }
+
+  errors.push(...auditManifestLocales(manifest, fileList, extract));
 
   // Version consistency check
   if (manifest.version !== expectedVersion) {

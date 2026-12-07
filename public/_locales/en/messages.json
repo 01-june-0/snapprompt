@@ -7,6 +7,14 @@
     "message": "Quickly save LLM prompts you find while browsing and reuse them in one click.",
     "description": "The description of the extension."
   },
+  "cmdOpenPicker": {
+    "message": "Open prompt picker",
+    "description": "Shortcut description for opening the prompt picker."
+  },
+  "cmdSaveSelection": {
+    "message": "Save selected text as a prompt",
+    "description": "Shortcut description for saving selected text as a prompt."
+  },
   "save": { "message": "Save" },
   "cancel": { "message": "Cancel" },
   "insert": { "message": "Insert" },

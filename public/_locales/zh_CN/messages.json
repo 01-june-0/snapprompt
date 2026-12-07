@@ -4,5 +4,20 @@
   },
   "appDescription": {
     "message": "快速保存浏览网页时发现的大语言模型提示词，一键重复使用。"
-  }
+  },
+  "cmdOpenPicker": {
+    "message": "打开提示词选择器",
+    "description": "打开提示词选择器的快捷键说明。"
+  },
+  "cmdSaveSelection": {
+    "message": "将所选文本保存为提示词",
+    "description": "将所选文本保存为提示词的快捷键说明。"
+  },
+  "save": { "message": "保存" },
+  "cancel": { "message": "取消" },
+  "insert": { "message": "插入" },
+  "copy": { "message": "复制" },
+  "newPrompt": { "message": "新建提示词" },
+  "search": { "message": "搜索提示词..." },
+  "savedToast": { "message": "已保存" }
 }

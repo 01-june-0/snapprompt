@@ -15,7 +15,7 @@ export default defineManifest({
   },
   action: {
     default_popup: 'src/popup/index.html',
-    default_title: 'SnapPrompt',
+    default_title: '__MSG_appName__',
     default_icon: {
       16: 'src/assets/icons/icon-16.png',
       32: 'src/assets/icons/icon-32.png',
@@ -64,10 +64,10 @@ export default defineManifest({
   ],
   commands: {
     'open-picker': {
-      description: 'Open prompt picker',
+      description: '__MSG_cmdOpenPicker__',
     },
     'save-selection': {
-      description: 'Save selected text as a prompt',
+      description: '__MSG_cmdSaveSelection__',
     },
   },
   // The content script is statically declared only on LLM sites, but it is also
