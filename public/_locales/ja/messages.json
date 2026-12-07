@@ -4,5 +4,20 @@
   },
   "appDescription": {
     "message": "ウェブ閲覧中に見つけたLLMプロンプトをすばやく保存し、ワンクリックで再利用できます。"
-  }
+  },
+  "cmdOpenPicker": {
+    "message": "プロンプトピッカーを開く",
+    "description": "プロンプトピッカーを開くショートカットの説明。"
+  },
+  "cmdSaveSelection": {
+    "message": "選択したテキストをプロンプトとして保存",
+    "description": "選択したテキストをプロンプトとして保存するショートカットの説明。"
+  },
+  "save": { "message": "保存" },
+  "cancel": { "message": "キャンセル" },
+  "insert": { "message": "挿入" },
+  "copy": { "message": "コピー" },
+  "newPrompt": { "message": "新規プロンプト" },
+  "search": { "message": "プロンプトを検索..." },
+  "savedToast": { "message": "保存しました" }
 }
