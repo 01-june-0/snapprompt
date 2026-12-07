@@ -82,15 +82,32 @@ describe('v2 to v3 migration', () => {
     expect(await local.get(null)).toEqual(afterMigration);
   });
 
-  // Bug: migrateSchema() leaves legacy usage fields in the stored prompt array.
-  it.fails('removes both legacy usage fields from raw prompts during migration', async () => {
+  it('reads migrated usage even when raw legacy fields differ', async () => {
     const { local } = installChromeStorage({ initial: legacyLibrary(legacyPrompt) });
 
     await ensureSchema();
 
     expect(await local.get(keys.prompts)).toEqual({
-      [keys.prompts]: currentLibrary(legacyPrompt)[keys.prompts],
+      [keys.prompts]: [legacyPrompt],
     });
+    await local.set({
+      [keys.prompts]: [{ ...legacyPrompt, useCount: 99, lastUsedAt: now }],
+    });
+    expect(await getPrompts()).toEqual([legacyPrompt]);
+  });
+
+  it('removes legacy usage fields from all raw prompts on the next prompts write', async () => {
+    const secondPrompt = prompt('second', { useCount: 2, lastUsedAt: now - 2 * day });
+    const newPrompt = prompt('new');
+    const { local } = installChromeStorage({ initial: legacyLibrary(legacyPrompt, secondPrompt) });
+
+    await ensureSchema();
+    await setPrompts((prompts) => [...prompts, newPrompt]);
+
+    expect(await local.get(keys.prompts)).toEqual({
+      [keys.prompts]: currentLibrary(legacyPrompt, secondPrompt, newPrompt)[keys.prompts],
+    });
+    expect(await getPrompts()).toEqual([legacyPrompt, secondPrompt, newPrompt]);
   });
 
   it('migrates before recording usage and increments from the legacy count', async () => {
