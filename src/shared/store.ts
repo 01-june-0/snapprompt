@@ -54,7 +54,7 @@ let pendingWrite: Promise<unknown> = Promise.resolve();
 
 function write<T>(work: () => Promise<T>): Promise<T> {
   const next = pendingWrite.then(async (): Promise<T> =>
-    // Extension pages and the worker share an origin. Content upserts only touch prompts.
+    // Extension pages and the worker share the storage lock.
     globalThis.location?.protocol === 'chrome-extension:'
       ? await navigator.locks.request('snapprompt:storage', work)
       : work(),
@@ -152,7 +152,7 @@ export function upsertPrompt(prompt: Prompt): Promise<void> {
     const idx = prompts.findIndex((p) => p.id === prompt.id);
     const next = withoutUsage(prompt);
     if (idx >= 0) {
-      // An edit can arrive from a content script while install migration is pending.
+      // An edit can arrive while install migration is pending.
       if (legacy) {
         next.useCount = prompts[idx].useCount;
         next.lastUsedAt = prompts[idx].lastUsedAt;

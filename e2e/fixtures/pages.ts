@@ -69,7 +69,7 @@ export function prosemirrorFixtureHtml(): string {
   <h1>Mock Claude ProseMirror</h1>
   <div style="margin-top: 40px;">
     <div id="editor" class="ProseMirror" contenteditable="true" role="textbox"
-      style="min-height: 90px; border: 1px solid #999; padding: 10px;"><p></p></div>
+      style="min-height: 90px; border: 1px solid #999; padding: 10px; white-space: pre-wrap; white-space: break-spaces;"><p></p></div>
   </div>
   ${SHARED_SCRIPT}
   <script>

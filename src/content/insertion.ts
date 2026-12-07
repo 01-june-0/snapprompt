@@ -7,11 +7,25 @@
 export type InsertResult = 'inserted' | 'clipboard';
 
 let lastActive: HTMLElement | null = null;
+let savedSelection: { target: HTMLElement; range: Range } | null = null;
+
+function rangeIsInside(range: Range, el: HTMLElement): boolean {
+  return el.contains(range.startContainer) && el.contains(range.endContainer);
+}
+
+function selectedRange(el: HTMLElement): Range | null {
+  const selection = window.getSelection();
+  const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+  return range && rangeIsInside(range, el) ? range : null;
+}
 
 /** Remember the focused editable before our overlay steals focus. */
 export function captureActiveElement(): void {
   const el = document.activeElement as HTMLElement | null;
-  if (el && isEditable(el)) lastActive = el;
+  if (!el || !isEditable(el)) return;
+  lastActive = el;
+  const range = el.isContentEditable ? selectedRange(el) : null;
+  savedSelection = range ? { target: el, range: range.cloneRange() } : null;
 }
 
 /**
@@ -26,7 +40,10 @@ export function startFocusTracking(): void {
       const el = document.activeElement as HTMLElement | null;
       // Ignore focus moving into our own shadow host (retargeted to the host div).
       if (el && el.id === 'snapprompt-root') return;
-      if (el && isEditable(el)) lastActive = el;
+      if (el && isEditable(el)) {
+        lastActive = el;
+        savedSelection = null;
+      }
     },
     true,
   );
@@ -93,7 +110,19 @@ function insertIntoField(
 }
 
 function insertIntoContentEditable(el: HTMLElement, text: string): boolean {
+  const current = document.activeElement === el ? selectedRange(el) : null;
+  const range = current ?? (savedSelection?.target === el ? savedSelection.range : null);
   el.focus();
+  savedSelection = null;
+  const selection = window.getSelection();
+  if (selection && range && rangeIsInside(range, el)) {
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
+  // Chromium's insertText command emits input but skips beforeinput.
+  const event = { bubbles: true, composed: true, data: text, inputType: 'insertText' };
+  if (!el.dispatchEvent(new InputEvent('beforeinput', { ...event, cancelable: true }))) return true;
   try {
     // execCommand keeps React/Vue/ProseMirror state in sync better than node ops.
     const ok = document.execCommand('insertText', false, text);
@@ -103,20 +132,20 @@ function insertIntoContentEditable(el: HTMLElement, text: string): boolean {
   }
   // Fallback: Range insertion + input event
   try {
-    const sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0) {
-      el.textContent = (el.textContent ?? '') + text;
-    } else {
-      const range = sel.getRangeAt(0);
-      range.deleteContents();
-      const node = document.createTextNode(text);
-      range.insertNode(node);
-      range.setStartAfter(node);
-      range.setEndAfter(node);
-      sel.removeAllRanges();
-      sel.addRange(range);
+    let fallback = selectedRange(el);
+    if (!fallback) {
+      fallback = document.createRange();
+      fallback.selectNodeContents(el);
+      fallback.collapse(false);
     }
-    el.dispatchEvent(new InputEvent('input', { bubbles: true, data: text, inputType: 'insertText' }));
+    fallback.deleteContents();
+    const node = document.createTextNode(text);
+    fallback.insertNode(node);
+    fallback.setStartAfter(node);
+    fallback.collapse(true);
+    selection?.removeAllRanges();
+    selection?.addRange(fallback);
+    el.dispatchEvent(new InputEvent('input', event));
     return true;
   } catch {
     return false;

@@ -6,11 +6,13 @@
  * - install → onboarding, schema init
  * - periodic backup alarm (Phase 2 hook) + snapshots
  */
-import { ensureSchema, recordUsage, addInsertion, getSettings, setSettings, getPrompts } from '@shared/store';
+import { ensureSchema, recordUsage, addInsertion, getSettings, setSettings, getPrompts, updateLibrary } from '@shared/store';
+import { variableSource } from '@shared/assemble';
 import { uuid } from '@shared/id';
 import { onMessage } from '@shared/messaging';
 import { setLocale, t } from '@shared/i18n';
-import type { InsertResponse, Message, PopupMode, ResponseFor } from '@shared/types';
+import { extractVariables, mergeVariables } from '@shared/variables';
+import type { InsertResponse, Message, NewPagePrompt, PagePromptPatch, PopupMode, Prompt, ResponseFor } from '@shared/types';
 
 const CTX_SAVE = 'snapprompt-save-selection';
 const CTX_OPEN = 'snapprompt-open-picker';
@@ -130,6 +132,10 @@ onMessage((msg: Message, sender) => {
   switch (msg.type) {
     case 'INSERT_INTO_TAB':
       return insertIntoTab(msg.promptId, msg.windowId);
+    case 'PATCH_PROMPT':
+      return patchPagePrompt(msg.promptId, msg.patch).then(() => ({ ok: true as const }));
+    case 'SAVE_PROMPT':
+      return savePagePrompt(msg.prompt).then(() => ({ ok: true as const }));
     case 'PROMPT_USED': {
       const { promptId, text, values, host } = msg;
       const work = recordUsage(promptId).then(async () => {
@@ -164,6 +170,37 @@ onMessage((msg: Message, sender) => {
 });
 
 /* ---------- helpers ---------- */
+
+function patchPagePrompt(promptId: string, patch: PagePromptPatch): Promise<void> {
+  return updateLibrary(({ prompts }) => {
+    const index = prompts.findIndex((p) => p.id === promptId);
+    if (index < 0) return {};
+
+    const current = prompts[index];
+    if ('rememberedValues' in patch) {
+      const { rememberedValues } = patch;
+      const variables = mergeVariables(variableSource(current), current.variables).map((variable) => {
+        const value = Object.hasOwn(rememberedValues, variable.name) ? rememberedValues[variable.name] : undefined;
+        return typeof value === 'string' ? { ...variable, lastValue: value } : variable;
+      });
+      prompts[index] = { ...current, variables };
+    } else {
+      const { name, values } = patch.preset;
+      const presets = [...(current.presets ?? []).filter((preset) => preset.name !== name), { name, values }];
+      prompts[index] = { ...current, presets };
+    }
+    return { prompts };
+  });
+}
+
+function savePagePrompt({ title, body, folderId, tags, memo, sourceUrl }: NewPagePrompt): Promise<void> {
+  const now = Date.now();
+  const prompt: Prompt = {
+    id: uuid(), title, body, folderId, tags, memo, sourceUrl, variables: extractVariables(body),
+    favorite: false, createdAt: now, updatedAt: now, lastUsedAt: null, useCount: 0,
+  };
+  return updateLibrary(({ prompts }) => ({ prompts: [prompt, ...prompts] }));
+}
 
 async function insertIntoTab(promptId: string, windowId?: number): Promise<InsertResponse> {
   // The side panel supplies its owning window. Other modes target a normal window.

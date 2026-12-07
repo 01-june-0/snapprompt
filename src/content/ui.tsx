@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useMemo } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import type { Prompt, Folder, Variable, ImageParam, PromptInsertOutcome } from '@shared/types';
-import { getPrompts, getFolders, upsertPrompt, getSettings, getInsertions, storageErrorKey } from '@shared/store';
+import { getPrompts, getFolders, getSettings, getInsertions } from '@shared/store';
 import { search, rankForPicker } from '@shared/search';
 import { extractVariables, mergeVariables, applyConditionals } from '@shared/variables';
 import { assemblePrompt, variableSource, isGenerative, renderReferences, renderParams } from '@shared/assemble';
@@ -11,7 +11,6 @@ import { firstLine } from '@shared/text';
 import { insertText, tryInsertText, copyToClipboard, captureActiveElement, getTargetElement } from './insertion';
 import { sendToBackground } from '@shared/messaging';
 import { t } from '@shared/i18n';
-import { uuid } from '@shared/id';
 
 /* ---------------- view state (signals) ---------------- */
 type View =
@@ -36,7 +35,11 @@ function showToast(msg: string) {
 
 async function logUsage(promptId: string, text: string, values: Record<string, string>) {
   const res = await sendToBackground({ type: 'PROMPT_USED', promptId, text, values, host: location.host });
-  if (!res.ok) showToast(t(res.error === 'common.storageFull' ? res.error : 'common.storageFailed'));
+  if (!res.ok) showStorageError(res.error);
+}
+
+function showStorageError(error: string) {
+  showToast(t(error === 'common.storageFull' ? error : 'common.storageFailed'));
 }
 
 export function openPicker() {
@@ -55,6 +58,7 @@ function openPromptModal(prompt: Prompt, mode: 'insert' | 'copy'): boolean {
   // Open the options modal when there are variables, or always for image/video
   // prompts (so parameters/negative can be toggled before insert).
   if (vars.length > 0 || isGenerative(prompt)) {
+    captureActiveElement();
     view.value = { kind: 'variables', prompt, mode };
     return true;
   }
@@ -265,14 +269,13 @@ function VariableModal({ prompt, mode }: { prompt: Prompt; mode: 'insert' | 'cop
   async function savePreset() {
     const nm = presetName.trim();
     if (!nm) { setNamingPreset(false); return; }
-    const next = [...presets.filter((p) => p.name !== nm), { name: nm, values: { ...values } }];
-    try {
-      await upsertPrompt({ ...prompt, presets: next });
-    } catch (error) {
-      showToast(t(storageErrorKey(error)));
+    const preset = { name: nm, values: { ...values } };
+    const res = await sendToBackground({ type: 'PATCH_PROMPT', promptId: prompt.id, patch: { preset } });
+    if (!res.ok) {
+      showStorageError(res.error);
       return;
     }
-    setPresets(next);
+    setPresets((current) => [...current.filter((p) => p.name !== nm), preset]);
     setNamingPreset(false);
     setPresetName('');
   }
@@ -318,10 +321,10 @@ function VariableModal({ prompt, mode }: { prompt: Prompt; mode: 'insert' | 'cop
       await copyToClipboard(text);
       showToast(t('content.toast.clipboard'));
     }
-    if (remember) {
-      const updatedVars = vars.map((v) => ({ ...v, lastValue: values[v.name] ?? v.lastValue ?? null }));
-      await upsertPrompt({ ...prompt, variables: updatedVars })
-        .catch((error) => showToast(t(storageErrorKey(error))));
+    if (remember && vars.length > 0) {
+      const rememberedValues = Object.fromEntries(vars.map(({ name }) => [name, values[name] ?? '']));
+      const res = await sendToBackground({ type: 'PATCH_PROMPT', promptId: prompt.id, patch: { rememberedValues } });
+      if (!res.ok) showStorageError(res.error);
     }
     await logUsage(prompt.id, text, values);
     close();
@@ -509,26 +512,17 @@ function SaveModal({ text, sourceUrl }: { text: string; sourceUrl: string }) {
   }
 
   async function save() {
-    const now = Date.now();
-    const prompt: Prompt = {
-      id: uuid(),
+    const prompt = {
       title: title.trim() || deriveTitle(body),
       body,
-      variables: vars,
       folderId,
       tags: tagsInput.split(',').map((tg) => tg.trim().replace(/^#/, '')).filter(Boolean),
       memo: memo.trim() || null,
       sourceUrl: source.trim() || null,
-      favorite: false,
-      createdAt: now,
-      updatedAt: now,
-      lastUsedAt: null,
-      useCount: 0,
     };
-    try {
-      await upsertPrompt(prompt);
-    } catch (error) {
-      showToast(t(storageErrorKey(error)));
+    const res = await sendToBackground({ type: 'SAVE_PROMPT', prompt });
+    if (!res.ok) {
+      showStorageError(res.error);
       return;
     }
     close();
