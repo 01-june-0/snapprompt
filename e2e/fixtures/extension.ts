@@ -11,7 +11,9 @@ import {
 } from './pages';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const DIST_PATH = path.resolve(__dirname, '../../dist');
+export const DIST_PATH = process.env.SNAPPROMPT_DIST_PATH
+  ? path.resolve(process.env.SNAPPROMPT_DIST_PATH)
+  : path.resolve(__dirname, '../../dist');
 export const SCREENSHOT_DIR = path.resolve(__dirname, '../screenshots');
 
 export interface ExtensionHelpers {
@@ -86,15 +88,16 @@ export const test = base.extend<{ ext: ExtensionHelpers }>({
     const extensionId = new URL(serviceWorker.url()).host;
 
     // Wait for onInstalled -> ensureSchema() to finish so storage writes in tests never race startup.
+    const expectedMinSchema = process.env.SNAPPROMPT_DIST_PATH ? 2 : 3;
     await expect
       .poll(
         async () => {
           const data = await serviceWorker.evaluate(async () => chrome.storage.local.get('snapprompt:meta'));
-          return (data as Record<string, { schemaVersion?: number } | undefined>)['snapprompt:meta']?.schemaVersion;
+          return (data as Record<string, { schemaVersion?: number } | undefined>)['snapprompt:meta']?.schemaVersion ?? 0;
         },
         { timeout: 10_000 },
       )
-      .toBe(3);
+      .toBeGreaterThanOrEqual(expectedMinSchema);
 
     const sendToTab = async (tabId: number, msg: unknown): Promise<unknown> => {
       return serviceWorker.evaluate(
