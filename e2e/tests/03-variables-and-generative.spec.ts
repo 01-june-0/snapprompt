@@ -186,9 +186,49 @@ test.describe('4. Variable Modal & 5. Image/Video Prompt Assembly', () => {
     await expect(nameField).toHaveValue('Ada');
     await nameField.fill('Lin');
     await ext.writeStorage({ [key]: [] });
+    await modal.locator('.sp-presetbar .sp-btn.ghost').click();
+    await modal.getByPlaceholder('Preset name').fill('Deleted prompt preset');
+    await modal.locator('.sp-presetbar .sp-btn.primary').click();
+    const toast = page.locator('#snapprompt-root .sp-toast');
+    await expect(toast).toHaveText('This prompt has already been deleted.');
+    await expect(modal.locator('.sp-presetbar option[value="Deleted prompt preset"]')).toHaveCount(0);
+    await expect(modal.getByPlaceholder('Preset name')).toBeVisible();
     await insert.click();
     await expect(modal).toBeHidden();
+    await expect(toast).toHaveText('This prompt has already been deleted.');
     expect((await ext.readStorage<Record<string, Prompt[]>>(key))[key]).toEqual([]);
+  });
+
+  test('saves and remembers a 300,000-character textarea value', async ({ ext }) => {
+    const key = 'snapprompt:prompts';
+    const doc = 'a'.repeat(300_000);
+    await ext.writeStorage({ 'snapprompt:settings': { rememberVariableValues: true, language: 'en' } });
+    const popup = await ext.openExtensionPage('src/popup/index.html');
+    const response = await popup.evaluate(async (body) => chrome.runtime.sendMessage({
+      type: 'SAVE_PROMPT',
+      prompt: { title: 'Long document', body, folderId: null, tags: [], memo: null, sourceUrl: null },
+    }), `${doc}\n{{doc:textarea}}`);
+    expect(response).toEqual({ ok: true });
+    const [prompt] = (await ext.readStorage<Record<string, Prompt[]>>(key))[key];
+    expect(prompt.body).toBe(`${doc}\n{{doc:textarea}}`);
+
+    const { page, tabId } = await ext.openMockPage('https://chatgpt.com/');
+    const editor = page.locator('#editor');
+    await editor.focus();
+    expect(await ext.sendToTab(tabId, { type: 'INSERT_PROMPT', promptId: prompt.id }))
+      .toEqual({ ok: true, data: 'modal-opened' });
+    const modal = page.locator('#snapprompt-root .sp-modal');
+    await modal.locator('textarea').fill(doc);
+    await modal.locator('.sp-presetbar .sp-btn.ghost').click();
+    await modal.getByPlaceholder('Preset name').fill('Long preset');
+    await modal.locator('.sp-presetbar .sp-btn.primary').click();
+    await expect(modal.locator('.sp-presetbar select')).toBeVisible();
+    await modal.locator('.sp-modal-foot button.sp-btn.primary').click();
+    await expect(modal).toBeHidden();
+    expect(await editor.inputValue()).toBe(`${doc}\n${doc}`);
+    const [saved] = (await ext.readStorage<Record<string, Prompt[]>>(key))[key];
+    expect(saved.presets).toEqual([{ name: 'Long preset', values: { doc } }]);
+    expect(saved.variables[0].lastValue).toBe(doc);
   });
 
   test('image prompt assembles [ref] [body] [--params] [neg] with mj negativeStyle and param toggling', async ({ ext }) => {

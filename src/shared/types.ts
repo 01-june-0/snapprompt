@@ -243,7 +243,7 @@ type MessageError = { ok: false; error: string };
 
 export type MessageResponse = { ok: true; data?: unknown } | MessageError;
 
-export type PromptInsertOutcome = 'inserted' | 'modal-opened' | 'needs-copy';
+export type PromptInsertOutcome = 'inserted' | 'modal-opened' | 'needs-copy' | 'cancelled';
 export type InsertResponse = { ok: true; data: PromptInsertOutcome } | MessageError;
 
 export type ResponseFor<M extends Message> =

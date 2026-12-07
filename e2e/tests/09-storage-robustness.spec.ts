@@ -483,10 +483,11 @@ test.describe('A3: Storage Robustness (Quota, Concurrency Race, Migration)', () 
     expect((await ext.readStorage('snapprompt:prompts'))['snapprompt:prompts']).toEqual([]);
   });
 
-  test('2e. Prompt write messages reject malformed and oversized payloads without changing storage', async ({ ext }) => {
+  test('2e. Prompt write messages reject malformed payloads and oversized collections without changing storage', async ({ ext }) => {
     const popup = await ext.openExtensionPage('src/popup/index.html');
     const validPrompt = { title: 'From page', body: 'Hello {{who}}', folderId: null, tags: ['test'], memo: null, sourceUrl: null };
-    const send = (message: unknown) => popup.evaluate((msg) => chrome.runtime.sendMessage(msg), message);
+    const send = (message: unknown) =>
+      popup.evaluate((json) => chrome.runtime.sendMessage(JSON.parse(json)), JSON.stringify(message));
     const storedPrompts = async () => (await ext.readStorage<{ 'snapprompt:prompts': Array<{ id: string }> }>(
       'snapprompt:prompts',
     ))['snapprompt:prompts'];
@@ -501,27 +502,33 @@ test.describe('A3: Storage Robustness (Quota, Concurrency Race, Migration)', () 
     for (const prompt of [
       null,
       { ...validPrompt, title: 42 },
-      { ...validPrompt, body: 'x'.repeat(256 * 1024 + 1) },
+      { ...validPrompt, body: 42 },
       { ...validPrompt, folderId: [] },
+      { ...validPrompt, folderId: '' },
       { ...validPrompt, tags: ['test', false] },
+      { ...validPrompt, tags: Array.from({ length: 1001 }, (_, i) => `tag-${i}`) },
       { ...validPrompt, memo: {} },
       { ...validPrompt, sourceUrl: 0 },
     ]) {
-      expect(await send({ type: 'SAVE_PROMPT', prompt })).toEqual({ ok: false, error: 'invalid SAVE_PROMPT payload' });
+      expect(await send({ type: 'SAVE_PROMPT', prompt })).toEqual({ ok: false, error: 'common.invalidRequest' });
     }
     for (const patch of [
       null,
       { rememberedValues: ['Alice'] },
       { rememberedValues: { who: false } },
-      { rememberedValues: { who: 'x'.repeat(64 * 1024 + 1) } },
+      { rememberedValues: Object.fromEntries(Array.from({ length: 1001 }, (_, i) => [`var-${i}`, 'value'])) },
       { preset: { name: 42, values: {} } },
       { preset: { name: 'Named', values: { who: 42 } } },
+      { preset: { name: 'Named', values: {}, extra: true } },
       { preset: { name: 'Named', values: {} }, rememberedValues: {} },
+      ...['__proto__', 'constructor', 'prototype'].map((key) => ({ rememberedValues: { [key]: 'value' } })),
     ]) {
-      expect(await send({ type: 'PATCH_PROMPT', promptId: id, patch })).toEqual({ ok: false, error: 'invalid PATCH_PROMPT payload' });
+      expect(await send({ type: 'PATCH_PROMPT', promptId: id, patch })).toEqual({ ok: false, error: 'common.invalidRequest' });
     }
-    expect(await send({ type: 'PATCH_PROMPT', promptId: 0, patch: { rememberedValues: {} } }))
-      .toEqual({ ok: false, error: 'invalid PATCH_PROMPT payload' });
+    for (const promptId of [0, '']) {
+      expect(await send({ type: 'PATCH_PROMPT', promptId, patch: { rememberedValues: {} } }))
+        .toEqual({ ok: false, error: 'common.invalidRequest' });
+    }
     expect(await storedPrompts()).toEqual(before);
   });
 

@@ -133,13 +133,14 @@ onMessage((msg: Message, sender) => {
     case 'INSERT_INTO_TAB':
       return insertIntoTab(msg.promptId, msg.windowId);
     case 'PATCH_PROMPT':
-      if (!boundedString(msg.promptId, 1024) || !msg.promptId || !isPagePromptPatch(msg.patch)) {
-        return { ok: false as const, error: 'invalid PATCH_PROMPT payload' };
+      if (!isNonEmptyString(msg.promptId) || !isPagePromptPatch(msg.patch)) {
+        return { ok: false as const, error: 'common.invalidRequest' };
       }
-      return patchPagePrompt(msg.promptId, msg.patch).then(() => ({ ok: true as const }));
+      return patchPagePrompt(msg.promptId, msg.patch).then((found) =>
+        found ? { ok: true as const } : { ok: false as const, error: 'common.promptDeleted' });
     case 'SAVE_PROMPT':
       if (!isNewPagePrompt(msg.prompt)) {
-        return { ok: false as const, error: 'invalid SAVE_PROMPT payload' };
+        return { ok: false as const, error: 'common.invalidRequest' };
       }
       return savePagePrompt(msg.prompt).then(() => ({ ok: true as const }));
     case 'PROMPT_USED': {
@@ -178,27 +179,25 @@ onMessage((msg: Message, sender) => {
 /* ---------- helpers ---------- */
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  if (typeof value !== 'object' || value === null) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
 }
 
-function boundedString(value: unknown, maxLength: number): value is string {
-  return typeof value === 'string' && value.length <= maxLength;
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
 }
 
-function nullableString(value: unknown, maxLength: number): boolean {
-  return value === null || boundedString(value, maxLength);
+function nullableString(value: unknown): boolean {
+  return value === null || typeof value === 'string';
 }
 
 function isVariableValues(value: unknown): value is Record<string, string> {
   if (!isRecord(value)) return false;
   const entries = Object.entries(value);
-  if (entries.length > 256) return false;
-  let totalLength = 0;
-  return entries.every(([name, text]) => {
-    if (!name || name.length > 512 || !boundedString(text, 64 * 1024)) return false;
-    totalLength += name.length + text.length;
-    return totalLength <= 256 * 1024;
-  });
+  return entries.length <= 1000 && entries.every(([name, text]) =>
+    isNonEmptyString(name) && name !== '__proto__' && name !== 'constructor' && name !== 'prototype'
+      && typeof text === 'string');
 }
 
 function isPagePromptPatch(value: unknown): value is PagePromptPatch {
@@ -206,17 +205,18 @@ function isPagePromptPatch(value: unknown): value is PagePromptPatch {
   if (Object.hasOwn(value, 'rememberedValues')) return isVariableValues(value.rememberedValues);
   const preset = value.preset;
   return Object.hasOwn(value, 'preset') && isRecord(preset) && Object.keys(preset).length === 2
-    && boundedString(preset.name, 256) && preset.name.trim().length > 0 && isVariableValues(preset.values);
+    && Object.hasOwn(preset, 'name') && isNonEmptyString(preset.name)
+    && Object.hasOwn(preset, 'values') && isVariableValues(preset.values);
 }
 
 function isNewPagePrompt(value: unknown): value is NewPagePrompt {
   return isRecord(value) && Object.keys(value).length === 6
-    && boundedString(value.title, 1024)
-    && boundedString(value.body, 256 * 1024)
-    && nullableString(value.folderId, 1024)
-    && Array.isArray(value.tags) && value.tags.length <= 128 && value.tags.every((tag) => boundedString(tag, 256))
-    && nullableString(value.memo, 16 * 1024)
-    && nullableString(value.sourceUrl, 16 * 1024);
+    && typeof value.title === 'string'
+    && typeof value.body === 'string'
+    && (value.folderId === null || isNonEmptyString(value.folderId))
+    && Array.isArray(value.tags) && value.tags.length <= 1000 && value.tags.every((tag) => typeof tag === 'string')
+    && nullableString(value.memo)
+    && nullableString(value.sourceUrl);
 }
 
 function patchPagePrompt(promptId: string, patch: PagePromptPatch): Promise<boolean> {

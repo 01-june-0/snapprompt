@@ -116,6 +116,7 @@ export function App() {
     const res = CUR_MODE === 'panel' && windowId === undefined
       ? undefined
       : await sendToBackground({ type: 'INSERT_INTO_TAB', promptId: p.id, windowId });
+    if (res?.ok && res.data === 'cancelled') return;
     if (!res?.ok || (res.data !== 'inserted' && res.data !== 'modal-opened')) {
       return doCopy(p, 'popup.toast.insertFallback');
     }

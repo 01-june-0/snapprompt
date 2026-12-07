@@ -39,7 +39,15 @@ async function logUsage(promptId: string, text: string, values: Record<string, s
 }
 
 function showStorageError(error: string) {
-  showToast(t(error === 'common.storageFull' ? error : 'common.storageFailed'));
+  switch (error) {
+    case 'common.storageFull':
+    case 'common.promptDeleted':
+    case 'common.invalidRequest':
+      showToast(t(error));
+      break;
+    default:
+      showToast(t('common.storageFailed'));
+  }
 }
 
 export function openPicker() {
@@ -53,22 +61,24 @@ function close() {
   view.value = { kind: 'none' };
 }
 
-async function openPromptModal(prompt: Prompt, mode: 'insert' | 'copy'): Promise<boolean> {
+async function openPromptModal(prompt: Prompt, mode: 'insert' | 'copy'): Promise<'modal-opened' | 'cancelled' | 'not-needed'> {
   const vars = extractVariables(variableSource(prompt));
   // Open the options modal when there are variables, or always for image/video
   // prompts (so parameters/negative can be toggled before insert).
   if (vars.length > 0 || isGenerative(prompt)) {
+    const previousView = view.value;
     captureActiveElement();
     // Load remembered values before the modal accepts input.
     const remember = await getSettings().then((s) => s.rememberVariableValues, () => false);
+    if (view.value !== previousView) return 'cancelled';
     view.value = { kind: 'variables', prompt, mode, remember };
-    return true;
+    return 'modal-opened';
   }
-  return false;
+  return 'not-needed';
 }
 
 export async function applyPrompt(prompt: Prompt, mode: 'insert' | 'copy') {
-  if (await openPromptModal(prompt, mode)) return;
+  if ((await openPromptModal(prompt, mode)) !== 'not-needed') return;
   const text = assemblePrompt(prompt, {});
   if (mode === 'insert') {
     const res = await insertText(text);
@@ -88,7 +98,8 @@ export async function insertPromptById(promptId: string): Promise<PromptInsertOu
     const prompts = await getPrompts();
     const prompt = prompts.find((p) => p.id === promptId);
     if (!prompt || !getTargetElement()) return 'needs-copy';
-    if (await openPromptModal(prompt, 'insert')) return 'modal-opened';
+    const modal = await openPromptModal(prompt, 'insert');
+    if (modal !== 'not-needed') return modal;
     text = assemblePrompt(prompt, {});
     if (!tryInsertText(text)) return 'needs-copy';
   } catch {
