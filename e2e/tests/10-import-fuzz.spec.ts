@@ -490,7 +490,7 @@ test.describe('A4-1: Backup Import Fuzzing', () => {
     { file: 'not-json.json', expectedCount: 0, expectToast: /not a valid SnapPrompt|유효한/i },
     { file: 'wrong-app.json', expectedCount: 0, expectToast: /not a valid SnapPrompt|유효한/i },
     { file: 'prompts-not-array.json', expectedCount: 0, expectToast: /\+0/ },
-    { file: 'missing-fields.json', expectedCount: 1, expectToast: /\+1.*invalid 7|유효하지 않은 항목 7/i },
+    { file: 'missing-fields.json', expectedCount: 1, expectToast: /\+1.*invalid 9|유효하지 않은 항목 9/i },
     { file: 'wrong-types.json', expectedCount: 2, expectToast: /\+2.*invalid 3|유효하지 않은 항목 3/i },
     { file: 'folder-cycles.json', expectedCount: 2, expectToast: /\+2/ },
     { file: 'dangling-folders.json', expectedCount: 2, expectToast: /\+2/ },

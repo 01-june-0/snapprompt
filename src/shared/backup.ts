@@ -31,7 +31,7 @@ function hasText(raw: unknown): raw is Record<string, unknown> & Pick<Prompt, 't
 }
 
 function hasPromptFields(raw: unknown): raw is Record<string, unknown> & Pick<Prompt, 'id' | 'title' | 'body'> {
-  return hasText(raw) && typeof raw.id === 'string';
+  return hasText(raw) && typeof raw.id === 'string' && raw.id.trim().length > 0;
 }
 
 function records(raw: unknown): Record<string, unknown>[] {

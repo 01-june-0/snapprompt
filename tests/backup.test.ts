@@ -123,6 +123,16 @@ describe('importBackup', () => {
     expect(await getPrompts()).toMatchObject([{ folderId: null }, { folderId: 'a' }]);
   });
 
+  it('drops blank prompt IDs and excludes them from conflict counts', async () => {
+    const blankIds = ['', ' \t\n'];
+    const prompts = [...blankIds.map((id) => ({ ...basePrompt, id })), basePrompt];
+    const file = { app: 'snapprompt', prompts };
+
+    expect(countImportConflicts(file, new Set([...blankIds, basePrompt.id]))).toBe(1);
+    expect(await importBackup(file, 'skip')).toEqual({ added: 1, overwritten: 0, skipped: 0, invalid: 2 });
+    expect((await getPrompts()).map(({ id }) => id)).toEqual([basePrompt.id]);
+  });
+
   it('caps prompt processing in both import and conflict preview', async () => {
     const prompts = Array.from({ length: 10_002 }, (_, i) => ({ ...basePrompt, id: String(i) }));
     const file = { app: 'snapprompt', prompts };

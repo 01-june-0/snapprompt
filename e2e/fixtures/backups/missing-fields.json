@@ -10,6 +10,8 @@
     { "title": "Missing id", "body": "Body" },
     { "id": "no-title", "body": "Body" },
     { "id": "no-body", "title": "Missing body" },
+    { "id": "", "title": "Empty ID", "body": "Body" },
+    { "id": " \t\n", "title": "Whitespace ID", "body": "Body" },
     { "id": "valid-after-missing", "title": "Valid Survivor", "body": "Surviving body" }
   ]
 }
