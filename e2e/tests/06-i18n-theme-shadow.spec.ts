@@ -54,10 +54,9 @@ test.describe('9. 4 Languages x Light/Dark Theme & Shadow DOM Propagation', () =
           favorite: true,
           createdAt: 1,
           updatedAt: 1,
-          lastUsedAt: null,
-          useCount: 1,
         },
       ],
+      'snapprompt:usage': { 'p-i18n': { count: 1, lastUsedAt: null } },
     });
 
     // Mount content script Shadow DOM upfront (with initial default light theme)
@@ -147,8 +146,6 @@ test.describe('9. 4 Languages x Light/Dark Theme & Shadow DOM Propagation', () =
           favorite: false,
           createdAt: 1,
           updatedAt: 1,
-          lastUsedAt: null,
-          useCount: 0,
         },
       ],
     });

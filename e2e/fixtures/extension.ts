@@ -94,7 +94,7 @@ export const test = base.extend<{ ext: ExtensionHelpers }>({
         },
         { timeout: 10_000 },
       )
-      .toBe(2);
+      .toBe(3);
 
     const sendToTab = async (tabId: number, msg: unknown): Promise<unknown> => {
       return serviceWorker.evaluate(

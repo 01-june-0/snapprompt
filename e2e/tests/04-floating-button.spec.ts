@@ -21,8 +21,10 @@ test.describe('6. Floating Button', () => {
     await floatingToggle.click();
 
     // Verify storage updated and FAB disappeared immediately on chatPage without reload
-    const stored = await ext.readStorage('snapprompt:settings');
-    expect((stored['snapprompt:settings'] as { floatingButton: boolean }).floatingButton).toBe(false);
+    await expect.poll(async () => {
+      const stored = await ext.readStorage<{ 'snapprompt:settings'?: { floatingButton: boolean } }>('snapprompt:settings');
+      return stored['snapprompt:settings']?.floatingButton;
+    }).toBe(false);
     await expect(fab).toBeHidden();
   });
 });

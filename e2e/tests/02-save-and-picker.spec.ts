@@ -61,12 +61,12 @@ test.describe('2. Save & 3. Picker Insertion', () => {
         {
           id: 'p-other', title: 'Other Prompt', body: 'OTHER', variables: [],
           folderId: null, tags: [], memo: null, sourceUrl: null, favorite: false,
-          createdAt: 1, updatedAt: 1, lastUsedAt: null, useCount: 0,
+          createdAt: 1, updatedAt: 1,
         },
         {
           id: 'p-target', title: 'Insert Alpha', body: insertedBody, variables: [],
           folderId: null, tags: [], memo: null, sourceUrl: null, favorite: false,
-          createdAt: 2, updatedAt: 2, lastUsedAt: null, useCount: 0,
+          createdAt: 2, updatedAt: 2,
         },
       ],
     });
@@ -115,7 +115,7 @@ test.describe('2. Save & 3. Picker Insertion', () => {
         {
           id: 'p-ce', title: 'Insert Beta', body: insertedBody, variables: [],
           folderId: null, tags: [], memo: null, sourceUrl: null, favorite: false,
-          createdAt: 1, updatedAt: 1, lastUsedAt: null, useCount: 0,
+          createdAt: 1, updatedAt: 1,
         },
       ],
     });
@@ -168,7 +168,7 @@ test.describe('2. Save & 3. Picker Insertion', () => {
         {
           id: 'p-pm', title: 'Insert Gamma', body: insertedBody, variables: [],
           folderId: null, tags: [], memo: null, sourceUrl: null, favorite: false,
-          createdAt: 1, updatedAt: 1, lastUsedAt: null, useCount: 0,
+          createdAt: 1, updatedAt: 1,
         },
       ],
     });

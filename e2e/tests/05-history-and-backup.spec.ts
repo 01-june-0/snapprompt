@@ -26,8 +26,6 @@ test.describe('7. History & 8. Backup', () => {
           versions: initialVersions,
           createdAt: now - 1_000_000,
           updatedAt: now - 10_000,
-          lastUsedAt: null,
-          useCount: 0,
         },
       ],
     });
@@ -43,12 +41,14 @@ test.describe('7. History & 8. Backup', () => {
     await titleInput.fill('Title v16');
     await bodyTextarea.fill('Body v16');
     await optionsPage.locator('.op-card button.op-btn.primary').click();
+    await expect(optionsPage.locator('.op-list .op-row').first()).toContainText('Title v16');
 
     // Re-open editor and Edit #2: v16 -> v17 (versions capped at 15)
     await optionsPage.locator('.op-list .op-row button').first().click();
     await titleInput.fill('Title v17');
     await bodyTextarea.fill('Body v17');
     await optionsPage.locator('.op-card button.op-btn.primary').click();
+    await expect(optionsPage.locator('.op-list .op-row').first()).toContainText('Title v17');
 
     const afterEdits = await ext.readStorage('snapprompt:prompts');
     const editedPrompt = (afterEdits['snapprompt:prompts'] as Array<{ versions?: Array<{ body: string }> }>)[0];
@@ -73,6 +73,7 @@ test.describe('7. History & 8. Backup', () => {
     await expect(titleInput).toHaveValue('Title v15');
     await expect(bodyTextarea).toHaveValue('Body v15');
     await optionsPage.locator('.op-card button.op-btn.primary').click();
+    await expect(optionsPage.locator('.op-list .op-row').first()).toContainText('Title v15');
 
     // Insertion log cap 200
     const seedInsertions = Array.from({ length: 200 }, (_, i) => ({
@@ -132,8 +133,6 @@ test.describe('7. History & 8. Backup', () => {
           favorite: false,
           createdAt: now,
           updatedAt: now,
-          lastUsedAt: null,
-          useCount: 0,
         },
         {
           id: 'p-2',
@@ -147,8 +146,6 @@ test.describe('7. History & 8. Backup', () => {
           favorite: false,
           createdAt: now,
           updatedAt: now,
-          lastUsedAt: null,
-          useCount: 0,
         },
       ],
     });
@@ -199,8 +196,6 @@ test.describe('7. History & 8. Backup', () => {
           favorite: false,
           createdAt: now,
           updatedAt: now + 1000,
-          lastUsedAt: null,
-          useCount: 0,
         },
       ],
     });

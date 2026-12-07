@@ -16,8 +16,6 @@ test.describe('10. Popup 3 Modes & Detached Window Insert Check', () => {
           favorite: false,
           createdAt: 1,
           updatedAt: 1,
-          lastUsedAt: null,
-          useCount: 0,
         },
       ],
     });
@@ -69,8 +67,6 @@ test.describe('10. Popup 3 Modes & Detached Window Insert Check', () => {
           favorite: false,
           createdAt: 1,
           updatedAt: 1,
-          lastUsedAt: null,
-          useCount: 0,
         },
       ],
     });

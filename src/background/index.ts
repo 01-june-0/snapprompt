@@ -77,7 +77,11 @@ const CS_FILE = chrome.runtime.getManifest().content_scripts?.[0]?.js?.[0];
 /* ---------- lifecycle ---------- */
 
 chrome.runtime.onInstalled.addListener(async (details) => {
-  await ensureSchema();
+  try {
+    await ensureSchema();
+  } catch (error) {
+    console.warn('SnapPrompt: schema migration will be retried on the next usage or library update', error);
+  }
   await buildMenus();
   await applyStoredActionMode();
 
@@ -162,20 +166,16 @@ onMessage((msg: Message, sender) => {
 /* ---------- helpers ---------- */
 
 async function insertIntoTab(promptId: string): Promise<MessageResponse> {
-  try {
-    // The detached prompt UI is itself a popup window. Target a normal browser window.
-    const window = await chrome.windows.getLastFocused({ windowTypes: ['normal'] });
-    if (window.id === undefined) return { ok: false, error: 'no browser window' };
-    const [tab] = await chrome.tabs.query({ active: true, windowId: window.id });
-    if (tab?.id === undefined) return { ok: false, error: 'no active tab' };
-    if (!(await ensureContentScript(tab.id))) {
-      return { ok: false, error: 'content script unavailable' };
-    }
-    const response = await sendToTab(tab.id, { type: 'INSERT_PROMPT', promptId });
-    return response ?? { ok: false, error: 'no response from content script' };
-  } catch (e) {
-    return { ok: false, error: String(e) };
+  // The detached prompt UI is itself a popup window. Target a normal browser window.
+  const window = await chrome.windows.getLastFocused({ windowTypes: ['normal'] });
+  if (window.id === undefined) return { ok: false, error: 'no browser window' };
+  const [tab] = await chrome.tabs.query({ active: true, windowId: window.id });
+  if (tab?.id === undefined) return { ok: false, error: 'no active tab' };
+  if (!(await ensureContentScript(tab.id))) {
+    return { ok: false, error: 'content script unavailable' };
   }
+  const response = await sendToTab(tab.id, { type: 'INSERT_PROMPT', promptId });
+  return response ?? { ok: false, error: 'no response from content script' };
 }
 
 async function sendToTab(tabId: number, msg: Message) {

@@ -1,18 +1,23 @@
 import { useState } from 'preact/hooks';
-import { setSettings, getPrompts, setPrompts } from '@shared/store';
+import { updateLibrary, storageErrorKey } from '@shared/store';
 import { buildSamplePrompts } from '@shared/samples';
 import { t } from '@shared/i18n';
 
 export function Onboarding() {
   const [step, setStep] = useState(1);
   const [addSamples, setAddSamples] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   async function finish() {
-    if (addSamples) {
-      const existing = await getPrompts();
-      await setPrompts([...buildSamplePrompts(), ...existing]);
+    try {
+      await updateLibrary(({ prompts, settings }) => ({
+        prompts: addSamples ? [...buildSamplePrompts(), ...prompts] : undefined,
+        settings: { ...settings, onboardingCompletedAt: Date.now() },
+      }));
+    } catch (error) {
+      setError(t(storageErrorKey(error)));
+      return;
     }
-    await setSettings({ onboardingCompletedAt: Date.now() });
     location.hash = '';
     location.reload();
   }
@@ -22,6 +27,7 @@ export function Onboarding() {
 
   return (
     <div class="ob-wrap">
+      {error && <div class="op-toast" role="status">{error}</div>}
       <div class="ob-window">
         <div class="ob-hero">
           <div class="ob-hero-brand">

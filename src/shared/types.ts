@@ -171,7 +171,7 @@ export interface BackupFile {
   settings: Partial<Settings>;
 }
 
-export const SCHEMA_VERSION = 2 as const;
+export const SCHEMA_VERSION = 3 as const;
 
 /**
  * Default allowlist — well-known LLM sites where the content UI is active out of
@@ -192,6 +192,7 @@ export interface Meta {
 /** Storage key namespace */
 export const STORAGE_KEYS = {
   prompts: 'snapprompt:prompts',
+  usage: 'snapprompt:usage',
   folders: 'snapprompt:folders',
   settings: 'snapprompt:settings',
   snapshots: 'snapprompt:snapshots',

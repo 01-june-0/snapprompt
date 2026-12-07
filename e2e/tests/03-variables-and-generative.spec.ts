@@ -26,8 +26,6 @@ test.describe('4. Variable Modal & 5. Image/Video Prompt Assembly', () => {
           favorite: false,
           createdAt: 1,
           updatedAt: 1,
-          lastUsedAt: null,
-          useCount: 0,
         },
       ],
     });
@@ -98,10 +96,9 @@ test.describe('4. Variable Modal & 5. Image/Video Prompt Assembly', () => {
           favorite: false,
           createdAt: 1,
           updatedAt: 1,
-          lastUsedAt: null,
-          useCount: 1,
         },
       ],
+      'snapprompt:usage': { [promptId]: { count: 1, lastUsedAt: null } },
       'snapprompt:insertions': [
         {
           id: 'ins-1',
@@ -159,8 +156,6 @@ test.describe('4. Variable Modal & 5. Image/Video Prompt Assembly', () => {
           favorite: false,
           createdAt: 1,
           updatedAt: 1,
-          lastUsedAt: null,
-          useCount: 0,
         },
       ],
     });
@@ -206,8 +201,6 @@ test.describe('4. Variable Modal & 5. Image/Video Prompt Assembly', () => {
           favorite: false,
           createdAt: 1,
           updatedAt: 1,
-          lastUsedAt: null,
-          useCount: 0,
         },
       ],
     });

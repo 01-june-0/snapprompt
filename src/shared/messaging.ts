@@ -2,6 +2,7 @@
  * Thin typed wrapper over chrome.runtime messaging.
  */
 import type { Message, MessageResponse } from './types';
+import { StorageQuotaError, storageErrorKey } from './store';
 
 export async function sendToBackground(msg: Message): Promise<MessageResponse> {
   try {
@@ -20,7 +21,12 @@ export function onMessage(
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const result = handler(msg as Message, sender);
     if (result instanceof Promise) {
-      result.then(sendResponse);
+      result.then(sendResponse, (error: unknown) => {
+        sendResponse({
+          ok: false,
+          error: error instanceof StorageQuotaError ? storageErrorKey(error) : String(error),
+        } satisfies MessageResponse);
+      });
       return true; // keep channel open for async response
     }
     if (result !== undefined) sendResponse(result);
