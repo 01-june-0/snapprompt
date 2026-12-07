@@ -167,9 +167,9 @@ onMessage((msg: Message, sender) => {
 
 async function insertIntoTab(promptId: string): Promise<MessageResponse> {
   // The detached prompt UI is itself a popup window. Target a normal browser window.
-  const window = await chrome.windows.getLastFocused({ windowTypes: ['normal'] });
-  if (window.id === undefined) return { ok: false, error: 'no browser window' };
-  const [tab] = await chrome.tabs.query({ active: true, windowId: window.id });
+  const targetWindow = await chrome.windows.getLastFocused({ windowTypes: ['normal'] });
+  if (targetWindow.id === undefined) return { ok: false, error: 'no browser window' };
+  const [tab] = await chrome.tabs.query({ active: true, windowId: targetWindow.id });
   if (tab?.id === undefined) return { ok: false, error: 'no active tab' };
   if (!(await ensureContentScript(tab.id))) {
     return { ok: false, error: 'content script unavailable' };
