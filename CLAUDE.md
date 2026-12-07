@@ -5,7 +5,7 @@
 
 ## 명령어
 - `npm run build` — 타입체크(`tsc --noEmit`) + 프로덕션 빌드 → `dist/`
-- `npm run dev` — Vite 개발 서버 (HMR, `dist/`가 localhost 참조)
+- `npm run dev` — 팝업·옵션은 Vite HMR 사용(`dist/`가 localhost 참조). 콘텐츠 스크립트나 의존 파일을 수정하면 개발 서버를 재시작해 단일 번들을 다시 빌드한 뒤 Chrome에서 확장 프로그램과 대상 탭을 새로고침한다.
 - `npm run typecheck`
 - 빌드/타입체크는 항상 프로젝트 디렉터리에서 실행 (cwd가 상위로 리셋될 때가 있음 → `cd <프로젝트 루트> && npm run build`)
 
@@ -46,7 +46,7 @@ UI가 바뀌어 README 스크린샷을 갱신할 때는 반드시 아래 순서�
 - **저장소**: `chrome.storage.local`.
   스키마 v3는 사용 통계(횟수·최근 사용 시각)를 `snapprompt:usage`에 별도로 저장한다. 키 네임스페이스/마이그레이션은 `src/shared/store.ts`, 모든 컨텍스트는 `subscribe()`(storage.onChanged)로 동기화.
 - **팝업 모드**: `?mode=window`(분리 창) / `?mode=panel`(사이드 패널) 쿼리로 분기. 삽입 후 닫기는 툴바 팝업만(창/패널은 상주).
-- **권한/호스트(웹스토어 최소권한 — v1.0.0 재설계)**: 광범위 호스트 권한 **전부 미사용** — `<all_urls>`도, 광범위 `optional_host_permissions(*://*/*)`도 없음(2회 반려 → 승인 우선으로 제거). 권한 = `storage·contextMenus·activeTab·scripting·sidePanel`. 콘텐츠 스크립트는 매니페스트 **정적 matches = 잘 알려진 LLM 사이트(=`DEFAULT_ALLOWED_HOSTS`, types.ts)에만**. 그 외 사이트에서는 사용자가 우클릭/단축키로 호출한 순간 background `ensureContentScript`(PING 후 `scripting.executeScript`)가 `activeTab` 권한으로 현재 탭에 1회 주입 → 저장/피커는 어디서나 가능(자동/임의 주입 아님). **임의 사이트를 영구 추가하는 기능은 없음**(optional host 제거로 런타임 origin 요청 불가). 콘텐츠 스크립트는 `siteAllowed`(allowedHosts) 일 때만 **플로팅 버튼** 활성. 옵션 "활성 사이트" = `DEFAULT_ALLOWED_HOSTS` 중 플로팅 버튼 on/off 토글(자유 입력·권한요청 없음, `addHost/removeHost`는 allowedHosts patch만). 설정 키: `allowedHosts`(기본=LLM 시드). `disabledHosts`·`backupFrequency`·`downloads`·`alarms`·`unlimitedStorage`·`syncDynamicSites`(동적 등록)는 제거됨 — 수동 백업은 `downloadBackup`의 anchor download(권한 0), 롤백 스냅샷은 앱 오픈 시 `maybeSnapshot()`(24h). 스키마 v2·v3 마이그레이션은 `ensureSchema`.
+- **권한/호스트(웹스토어 최소권한 — v1.0.0 재설계)**: 광범위 호스트 권한 **전부 미사용** — `<all_urls>`도, 광범위 `optional_host_permissions(*://*/*)`도 없음(2회 반려 → 승인 우선으로 제거). 권한 = `storage·contextMenus·activeTab·scripting·sidePanel`. 콘텐츠 스크립트는 매니페스트 **정적 matches = 잘 알려진 LLM 사이트(=`DEFAULT_ALLOWED_HOSTS`, types.ts)에만**. 정적 주입과 요청 시 주입은 같은 단일 번들을 사용하며, 웹에 공개하는 리소스(`web_accessible_resources`)는 없다. 그 외 사이트에서는 사용자가 우클릭/단축키로 호출한 순간 background `ensureContentScript`(PING 후 `scripting.executeScript`)가 `activeTab` 권한으로 현재 탭에 1회 주입 → 저장/피커는 어디서나 가능(자동/임의 주입 아님). **임의 사이트를 영구 추가하는 기능은 없음**(optional host 제거로 런타임 origin 요청 불가). 콘텐츠 스크립트는 `siteAllowed`(allowedHosts) 일 때만 **플로팅 버튼** 활성. 옵션 "활성 사이트" = `DEFAULT_ALLOWED_HOSTS` 중 플로팅 버튼 on/off 토글(자유 입력·권한요청 없음, `addHost/removeHost`는 allowedHosts patch만). 설정 키: `allowedHosts`(기본=LLM 시드). `disabledHosts`·`backupFrequency`·`downloads`·`alarms`·`unlimitedStorage`·`syncDynamicSites`(동적 등록)는 제거됨 — 수동 백업은 `downloadBackup`의 anchor download(권한 0), 롤백 스냅샷은 앱 오픈 시 `maybeSnapshot()`(24h). 스키마 v2·v3 마이그레이션은 `ensureSchema`.
 - **git**: 원격 `origin` = github.com/01-june-0/snapprompt (public, MIT). 기여 규칙은 `CONTRIBUTING.md`. 커밋 메시지 끝에 Co-Authored-By 라인 유지.
 
 ## 문서

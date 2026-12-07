@@ -29,11 +29,9 @@ export default defineManifest({
     service_worker: 'src/background/index.ts',
     type: 'module',
   },
-  // Static content script ONLY on well-known LLM sites (narrow, purpose-tied
-  // host access — no broad <all_urls> or optional broad host pattern). On any
-  // other site, save/picker still work on demand via activeTab + scripting
-  // (right-click / shortcut). Keep in sync with DEFAULT_ALLOWED_HOSTS in
-  // src/shared/types.ts.
+  // Inject the standalone bundle statically on these LLM sites and on demand
+  // elsewhere via activeTab + scripting. Keep the matches in sync with
+  // DEFAULT_ALLOWED_HOSTS in src/shared/types.ts.
   content_scripts: [
     {
       matches: [
@@ -70,16 +68,4 @@ export default defineManifest({
       description: 'Save selected text as a prompt',
     },
   },
-  // The content script is statically declared only on LLM sites, but it is also
-  // injected on demand (right-click / shortcut, via activeTab) on any other
-  // site. crxjs's ESM loader dynamically imports its real chunks from assets/,
-  // so those chunks must be web-accessible everywhere — otherwise the injected
-  // loader can't import its module and silently fails. (WAR is not a host
-  // permission and does not affect the permission review.)
-  web_accessible_resources: [
-    {
-      resources: ['src/content/*', 'assets/*'],
-      matches: ['<all_urls>'],
-    },
-  ],
 });

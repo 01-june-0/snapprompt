@@ -219,4 +219,16 @@ export const test = base.extend<{ ext: ExtensionHelpers }>({
   },
 });
 
+export async function triggerExtensionAction(ext: ExtensionHelpers, page: Page) {
+  const session = await ext.context.browser()!.newBrowserCDPSession();
+  try {
+    const { targetInfos } = await session.send('Target.getTargets', { filter: [{ type: 'tab' }] });
+    const target = targetInfos.find((info) => info.url === page.url());
+    if (!target) throw new Error(`Could not find Chromium tab target for ${page.url()}`);
+    await session.send('Extensions.triggerAction', { id: ext.extensionId, targetId: target.targetId });
+  } finally {
+    await session.detach();
+  }
+}
+
 export { expect };

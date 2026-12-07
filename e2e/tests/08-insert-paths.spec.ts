@@ -1,4 +1,4 @@
-import { test, expect, type ExtensionHelpers } from '../fixtures/extension';
+import { test, expect, triggerExtensionAction, type ExtensionHelpers } from '../fixtures/extension';
 
 async function openDetachedPopup(ext: ExtensionHelpers) {
   const url = `chrome-extension://${ext.extensionId}/src/popup/index.html?mode=window`;
@@ -131,8 +131,24 @@ test.describe('A2: Insertion Paths Verification', () => {
     expect(popupErrors).toEqual([]);
   });
 
-  test.skip('3b. non-LLM page on-demand injection + insert with real activeTab gesture (manual check)', async () => {
-    // Needs manual check: Playwright cannot grant activeTab via toolbar icon click / keyboard shortcut.
+  test('3b. toolbar action grants activeTab for on-demand injection and insertion on example.com', async ({ ext }) => {
+    await seedPrompts(ext, [{ id: 'p-active-tab', title: 'Active Tab Prompt', body: 'ACTIVE_TAB_TEXT' }]);
+    const { page, tabId } = await ext.openMockPage('https://example.com/');
+    await page.locator('#editor').focus();
+    const unavailable = await ext.sendToTab(tabId, { type: 'PING' });
+    expect(unavailable).toMatchObject({ ok: false });
+
+    // The toolbar action opens the detached UI in window mode.
+    await ext.serviceWorker.evaluate(() => chrome.action.setPopup({ popup: '' }));
+    const [popup] = await Promise.all([
+      ext.context.waitForEvent('page'),
+      triggerExtensionAction(ext, page),
+    ]);
+    await popup.locator('.pp-card-actions button.primary').click();
+
+    await expect(popup.locator('.pp-toast')).toHaveText('삽입했어요');
+    await expect(page.locator('#editor')).toHaveValue('ACTIVE_TAB_TEXT');
+    expect(await ext.sendToTab(tabId, { type: 'PING' })).toEqual({ ok: true, data: 'pong' });
   });
 
   test('4a. page with unfocused editable falls back to copy and does not modify page', async ({ ext }) => {

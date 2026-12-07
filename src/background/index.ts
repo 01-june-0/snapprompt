@@ -72,8 +72,7 @@ chrome.action.onClicked.addListener(async () => {
   if (popupMode === 'window') await openDetachedWindow();
 });
 
-// Loader path of the content script bundle — used for on-demand injection
-// on sites outside the static content_scripts list.
+// Use the manifest's standalone content script for on-demand injection too.
 const CS_FILE = chrome.runtime.getManifest().content_scripts?.[0]?.js?.[0];
 
 /* ---------- lifecycle ---------- */
@@ -284,10 +283,8 @@ async function pingTab(tabId: number): Promise<boolean> {
  * Make sure the content script is running in `tabId`. On allowed (LLM) sites
  * it's already there statically. On other sites we inject it on demand when
  * a toolbar click, context menu, or command has granted activeTab.
- * The crxjs content script is an ESM loader that imports its
- * real module asynchronously, so executeScript resolves BEFORE the message
- * listener is live; we poll PING until it actually answers before returning,
- * otherwise the caller's follow-up message races ahead and is dropped.
+ * After injecting the standalone bundle, wait for PING to confirm the
+ * message listener is ready for the caller's follow-up message.
  */
 async function ensureContentScript(tabId: number): Promise<boolean> {
   if (await pingTab(tabId)) return true;

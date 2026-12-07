@@ -23,10 +23,6 @@ function hostMatches(hosts: string[]): boolean {
   return hosts.some((d) => !!d && (h === d || h.endsWith('.' + d)));
 }
 
-// Track the page's last-focused editable from the start so the popup can
-// insert into it even after the popup steals focus. Cheap, runs on every page.
-startFocusTracking();
-
 const HOST_ID = 'snapprompt-root';
 let theme: ThemePref = 'system';
 let stopWatchingTheme: (() => void) | undefined;
@@ -112,51 +108,63 @@ async function refreshSettings() {
   if (!floatingEnabled.value) { floatEl = null; floatingTarget.value = null; }
 }
 
-void refreshSettings();
-subscribe(refreshSettings);
+function initialize() {
+  // Track the last-focused editable even after the popup steals focus.
+  startFocusTracking();
 
-document.addEventListener('focusin', () => {
-  if (!floatingEnabled.value) return;
-  const el = document.activeElement as HTMLElement | null;
-  if (!el || el.id === HOST_ID) return;
-  if (isEditable(el)) { ensureMounted(); floatEl = el; positionFloat(); }
-}, true);
+  void refreshSettings();
+  subscribe(refreshSettings);
 
-document.addEventListener('focusout', () => {
-  setTimeout(() => {
+  document.addEventListener('focusin', () => {
+    if (!floatingEnabled.value) return;
     const el = document.activeElement as HTMLElement | null;
-    if (!el || !isEditable(el)) { floatEl = null; floatingTarget.value = null; }
-  }, 150);
-}, true);
+    if (!el || el.id === HOST_ID) return;
+    if (isEditable(el)) { ensureMounted(); floatEl = el; positionFloat(); }
+  }, true);
 
-window.addEventListener('scroll', () => { if (floatEl) positionFloat(); }, true);
-window.addEventListener('resize', () => { if (floatEl) positionFloat(); });
+  document.addEventListener('focusout', () => {
+    setTimeout(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el || !isEditable(el)) { floatEl = null; floatingTarget.value = null; }
+    }, 150);
+  }, true);
 
-onMessage((msg) => {
-  // Explicit user actions (picker/save/insert) work wherever the script runs —
-  // including sites injected on demand via the shortcut or right-click. Only the
-  // passive floating button is gated by the allowlist (see floatingEnabled).
-  switch (msg.type) {
-    case 'OPEN_PICKER':
-      ensureMounted();
-      openPicker();
-      return { ok: true };
-    case 'SAVE_SELECTION':
-      ensureMounted();
-      openSave(msg.text, msg.sourceUrl);
-      return { ok: true };
-    case 'INSERT_PROMPT':
-      ensureMounted();
-      return insertPromptById(msg.promptId).then((data) => ({ ok: true, data }));
-    case 'CAPTURE_AND_SAVE': {
-      ensureMounted();
-      const sel = window.getSelection()?.toString().trim() ?? '';
-      openSave(sel, location.href);
-      return { ok: true };
+  window.addEventListener('scroll', () => { if (floatEl) positionFloat(); }, true);
+  window.addEventListener('resize', () => { if (floatEl) positionFloat(); });
+
+  onMessage((msg) => {
+    // Explicit user actions (picker/save/insert) work wherever the script runs —
+    // including sites injected on demand via the shortcut or right-click. Only the
+    // passive floating button is gated by the allowlist (see floatingEnabled).
+    switch (msg.type) {
+      case 'OPEN_PICKER':
+        ensureMounted();
+        openPicker();
+        return { ok: true };
+      case 'SAVE_SELECTION':
+        ensureMounted();
+        openSave(msg.text, msg.sourceUrl);
+        return { ok: true };
+      case 'INSERT_PROMPT':
+        ensureMounted();
+        return insertPromptById(msg.promptId).then((data) => ({ ok: true, data }));
+      case 'CAPTURE_AND_SAVE': {
+        ensureMounted();
+        const sel = window.getSelection()?.toString().trim() ?? '';
+        openSave(sel, location.href);
+        return { ok: true };
+      }
+      case 'PING':
+        return { ok: true, data: 'pong' };
+      default:
+        return undefined;
     }
-    case 'PING':
-      return { ok: true, data: 'pong' };
-    default:
-      return undefined;
-  }
-});
+  });
+}
+
+// Static and on-demand injection share the extension's isolated world.
+const contentWorld = globalThis as typeof globalThis & { __snapPromptContentInitialized?: boolean };
+if (!contentWorld.__snapPromptContentInitialized) {
+  contentWorld.__snapPromptContentInitialized = true;
+  initialize();
+}

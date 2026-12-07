@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import ts from 'typescript';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -250,6 +251,11 @@ function globToRegExp(pattern) {
   return new RegExp(`^${escaped}$`);
 }
 
+function hasDynamicImport(node) {
+  return (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword)
+    || ts.forEachChild(node, hasDynamicImport);
+}
+
 /* ------------------------------------------------------------------ */
 /* Audit                                                              */
 /* ------------------------------------------------------------------ */
@@ -316,6 +322,9 @@ function auditZip(zipPath, expectedVersion) {
   if (contentScripts.length === 0) {
     errors.push('manifest.content_scripts is empty.');
   }
+  if (contentScripts[0] && contentScripts[0].js?.length !== 1) {
+    errors.push('content_scripts[0].js must reference exactly one bundle.');
+  }
   for (let i = 0; i < contentScripts.length; i++) {
     const cs = contentScripts[i];
     for (const field of ['js', 'css']) {
@@ -325,17 +334,27 @@ function auditZip(zipPath, expectedVersion) {
         }
         if (!fileSet.has(rel)) {
           errors.push(`content_scripts[${i}].${field} references missing file not in zip: ${rel}`);
+        } else if (field === 'js') {
+          const script = ts.createSourceFile(rel, extract(rel).toString('utf8'), ts.ScriptTarget.Latest, false, ts.ScriptKind.JS);
+          if (ts.isExternalModule(script) || hasDynamicImport(script)) {
+            errors.push(`content_scripts[${i}].js must be a classic script without module syntax: ${rel}`);
+          }
         }
       }
     }
   }
 
-  // 6. web_accessible_resources entries must resolve to files in the zip (and no .map refs)
+  // 6. web_accessible_resources must have narrow matches and resolve to packaged files.
   const warEntries = Array.isArray(manifest.web_accessible_resources)
     ? manifest.web_accessible_resources
     : [];
   for (let i = 0; i < warEntries.length; i++) {
     const war = warEntries[i];
+    for (const pattern of war.matches ?? []) {
+      if (pattern === '<all_urls>' || /^[^:]+:\/\/\*(?:\.[^./:]+)?(?:\/|$)/.test(pattern) || pattern === 'file:///*') {
+        errors.push(`web_accessible_resources[${i}] contains overly broad match "${pattern}".`);
+      }
+    }
     for (const res of war.resources ?? []) {
       if (res.endsWith('.map')) {
         errors.push(`web_accessible_resources[${i}] references sourcemap: ${res}`);
@@ -434,6 +453,7 @@ function main() {
   console.log(`  - size:        ${(stat.size / 1024).toFixed(1)} KB`);
   console.log(`  - permissions: [${manifest.permissions.join(', ')}]`);
   console.log(`  - host_perms:  none`);
+  console.log(`  - cs bundle:   ${manifest.content_scripts[0].js[0]} (classic script)`);
   console.log(
     `  - cs matches:  ${allMatches.length} patterns matching ${defaultHosts.length} DEFAULT_ALLOWED_HOSTS`,
   );
