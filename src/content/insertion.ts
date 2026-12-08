@@ -3,6 +3,7 @@
  * Handles <textarea>/<input>, contenteditable (React/Vue-safe), and
  * falls back to clipboard. See docs/PRD.md §F4.
  */
+import { hasRuntimeContext } from './runtime';
 
 export type InsertResult = 'inserted' | 'clipboard';
 
@@ -37,6 +38,7 @@ export function startFocusTracking(): void {
   document.addEventListener(
     'focusin',
     () => {
+      if (!hasRuntimeContext()) return;
       const el = document.activeElement as HTMLElement | null;
       // Ignore focus moving into our own shadow host (retargeted to the host div).
       if (el && el.id === 'snapprompt-root') return;

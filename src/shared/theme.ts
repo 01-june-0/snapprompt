@@ -21,10 +21,13 @@ export function applyTheme(pref: ThemePref, root: HTMLElement = document.documen
 export function watchSystemTheme(
   pref: ThemePref,
   root: HTMLElement = document.documentElement,
+  shouldApply?: () => boolean,
 ): () => void {
   if (pref !== 'system' || !window.matchMedia) return () => {};
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
-  const handler = () => applyTheme('system', root);
+  const handler = () => {
+    if (!shouldApply || shouldApply()) applyTheme('system', root);
+  };
   mq.addEventListener('change', handler);
   return () => mq.removeEventListener('change', handler);
 }

@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { applyPrompt, insertPromptById, openPicker, openSave, view } from '@/content/ui';
 import { getPrompts, getSettings } from '@shared/store';
 import { insertText, tryInsertText } from '@/content/insertion';
@@ -20,8 +20,11 @@ const prompt: Prompt = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubGlobal('chrome', { runtime: { id: 'test-extension' } });
   openPicker();
 });
+
+afterEach(() => vi.unstubAllGlobals());
 
 it('drops a picker request when the picker closes while settings load', async () => {
   const settings = Promise.withResolvers<Settings>();

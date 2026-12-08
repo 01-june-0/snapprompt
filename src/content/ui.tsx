@@ -9,6 +9,7 @@ import { assemblePrompt, variableSource, isGenerative, renderReferences, renderP
 import { flattenTree } from '@shared/folders';
 import { firstLine } from '@shared/text';
 import { insertText, tryInsertText, copyToClipboard, captureActiveElement, getTargetElement } from './insertion';
+import { hasRuntimeContext } from './runtime';
 import { sendToBackground } from '@shared/messaging';
 import { t } from '@shared/i18n';
 
@@ -34,6 +35,7 @@ function showToast(msg: string) {
 }
 
 async function logUsage(promptId: string, text: string, values: Record<string, string>) {
+  if (!hasRuntimeContext()) return;
   const res = await sendToBackground({ type: 'PROMPT_USED', promptId, text, values, host: location.host });
   if (!res.ok) showStorageError(res.error);
 }
@@ -51,6 +53,7 @@ function showStorageError(error: string) {
 }
 
 export function openPicker() {
+  if (!hasRuntimeContext()) return;
   captureActiveElement();
   view.value = { kind: 'picker' };
 }
@@ -70,7 +73,7 @@ async function openPromptModal(prompt: Prompt, mode: 'insert' | 'copy'): Promise
     captureActiveElement();
     // Load remembered values before the modal accepts input.
     const remember = await getSettings().then((s) => s.rememberVariableValues, () => false);
-    if (view.value !== previousView) return 'cancelled';
+    if (!hasRuntimeContext() || view.value !== previousView) return 'cancelled';
     view.value = { kind: 'variables', prompt, mode, remember };
     return 'modal-opened';
   }
@@ -78,7 +81,9 @@ async function openPromptModal(prompt: Prompt, mode: 'insert' | 'copy'): Promise
 }
 
 export async function applyPrompt(prompt: Prompt, mode: 'insert' | 'copy') {
+  if (!hasRuntimeContext()) return;
   if ((await openPromptModal(prompt, mode)) !== 'not-needed') return;
+  if (!hasRuntimeContext()) return;
   const text = assemblePrompt(prompt, {});
   if (mode === 'insert') {
     const res = await insertText(text);
@@ -97,9 +102,10 @@ export async function insertPromptById(promptId: string): Promise<PromptInsertOu
   try {
     const prompts = await getPrompts();
     const prompt = prompts.find((p) => p.id === promptId);
-    if (!prompt || !getTargetElement()) return 'needs-copy';
+    if (!hasRuntimeContext() || !prompt || !getTargetElement()) return 'needs-copy';
     const modal = await openPromptModal(prompt, 'insert');
     if (modal !== 'not-needed') return modal;
+    if (!hasRuntimeContext()) return 'needs-copy';
     text = assemblePrompt(prompt, {});
     if (!tryInsertText(text)) return 'needs-copy';
   } catch {
@@ -157,7 +163,7 @@ function FloatingButton({ x, y }: { x: number; y: number }) {
       style={`left:${x}px;top:${y}px`}
       title={t('content.fabTitle')}
       // prevent the editable from blurring when the button is pressed
-      onMouseDown={(e) => e.preventDefault()}
+      onMouseDown={(e) => { if (hasRuntimeContext()) e.preventDefault(); }}
       onClick={() => openPicker()}
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-2 8 4 5-7-2-7 4 2-9-4-4z" /></svg>
@@ -173,6 +179,7 @@ function Picker() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (!hasRuntimeContext()) return;
     getPrompts().then((p) => setPrompts(rankForPicker(p)));
     inputRef.current?.focus();
   }, []);
@@ -189,6 +196,7 @@ function Picker() {
   }
 
   function onKey(e: KeyboardEvent) {
+    if (!hasRuntimeContext()) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, results.length - 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
     else if (e.key === 'Enter') { e.preventDefault(); const r = results[active]; if (r) void choose(r.prompt); }
@@ -279,6 +287,7 @@ function VariableModal({ prompt, mode, remember }: { prompt: Prompt; mode: 'inse
     if (p) setValues((v) => ({ ...v, ...p.values }));
   }
   async function savePreset() {
+    if (!hasRuntimeContext()) return;
     const nm = presetName.trim();
     if (!nm) { setNamingPreset(false); return; }
     const preset = { name: nm, values: { ...values } };
@@ -293,6 +302,7 @@ function VariableModal({ prompt, mode, remember }: { prompt: Prompt; mode: 'inse
   }
 
   useEffect(() => {
+    if (!hasRuntimeContext()) return;
     // recent fill-sets for this prompt (last 3 distinct), from the insertion log
     if (vars.length > 0) {
       getInsertions().then((list) => {
@@ -313,6 +323,7 @@ function VariableModal({ prompt, mode, remember }: { prompt: Prompt; mode: 'inse
   }, []);
 
   async function apply() {
+    if (!hasRuntimeContext()) return;
     const text = assemblePrompt({ ...prompt, variables: vars, params }, values);
     if (mode === 'insert') {
       const res = await insertText(text);
@@ -321,6 +332,7 @@ function VariableModal({ prompt, mode, remember }: { prompt: Prompt; mode: 'inse
       await copyToClipboard(text);
       showToast(t('content.toast.clipboard'));
     }
+    if (!hasRuntimeContext()) return;
     if (remember && vars.length > 0) {
       const rememberedValues = Object.fromEntries(vars.map(({ name }) => [name, values[name] ?? '']));
       const res = await sendToBackground({ type: 'PATCH_PROMPT', promptId: prompt.id, patch: { rememberedValues } });
@@ -331,6 +343,7 @@ function VariableModal({ prompt, mode, remember }: { prompt: Prompt; mode: 'inse
   }
 
   function onKey(e: KeyboardEvent) {
+    if (!hasRuntimeContext()) return;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
     else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void apply(); }
   }
@@ -477,6 +490,7 @@ function SaveModal({ text, sourceUrl }: { text: string; sourceUrl: string }) {
   const [tagFocused, setTagFocused] = useState(false);
 
   useEffect(() => {
+    if (!hasRuntimeContext()) return;
     getFolders().then(setFolders);
     getPrompts().then(setExisting);
     getSettings().then((s) => setFolderId(s.defaultFolderId));
@@ -512,6 +526,7 @@ function SaveModal({ text, sourceUrl }: { text: string; sourceUrl: string }) {
   }
 
   async function save() {
+    if (!hasRuntimeContext()) return;
     const prompt = {
       title: title.trim() || deriveTitle(body),
       body,
@@ -530,6 +545,7 @@ function SaveModal({ text, sourceUrl }: { text: string; sourceUrl: string }) {
   }
 
   function onKey(e: KeyboardEvent) {
+    if (!hasRuntimeContext()) return;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
     else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void save(); }
   }
@@ -631,7 +647,7 @@ function Backdrop({ position, children }: { position: 'top' | 'center'; children
   // arrows) run first during bubbling; we stop the event before it reaches the
   // page's document/window listeners. The character still lands in the input
   // (default action is unaffected by stopPropagation).
-  const stopKeys = (e: KeyboardEvent) => e.stopPropagation();
+  const stopKeys = (e: KeyboardEvent) => { if (hasRuntimeContext()) e.stopPropagation(); };
   return (
     <div
       class={`sp-backdrop ${position}`}

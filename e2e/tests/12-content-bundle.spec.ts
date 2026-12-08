@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DIST_PATH, test, expect, triggerExtensionAction } from '../fixtures/extension';
+import { DIST_PATH, test, expect, triggerExtensionAction, type ExtensionHelpers } from '../fixtures/extension';
 
 test('a regular web page cannot fetch the content script or an extension asset', async ({ ext }) => {
   const contentScript = await ext.serviceWorker.evaluate(() => chrome.runtime.getManifest().content_scripts![0].js![0]);
@@ -56,6 +56,24 @@ test('reinjecting the statically loaded bundle keeps one overlay and one message
 test.describe('extension reload', () => {
   test.use({ reloadableExtension: true });
 
+  async function reloadExtension(ext: ExtensionHelpers) {
+    await Promise.all([
+      ext.serviceWorker.waitForEvent('close', { timeout: 8_000 }),
+      ext.serviceWorker.evaluate(() => { setTimeout(() => chrome.runtime.reload(), 0); }),
+    ]);
+    // Chromium can wait for a message before starting the replacement worker.
+    const options = await ext.context.newPage();
+    await expect(async () => {
+      await options.goto(`chrome-extension://${ext.extensionId}/src/options/index.html`);
+      expect(await options.evaluate(() => chrome.runtime.sendMessage({ type: 'PING' })))
+        .toEqual({ ok: true, data: 'pong' });
+    }).toPass({ timeout: 8_000 });
+    const [worker] = ext.context.serviceWorkers();
+    expect(worker).not.toBe(ext.serviceWorker);
+    await options.close();
+    return worker;
+  }
+
   test('replaces the orphaned overlay and restores picker and insertion in an existing tab', async ({ ext }) => {
     await (await ext.waitForOnboardingPage()).close();
     const prompt = {
@@ -76,20 +94,7 @@ test.describe('extension reload', () => {
     await expect(host.locator('.sp-picker')).toBeVisible();
     const oldHost = await host.elementHandle();
 
-    await Promise.all([
-      ext.serviceWorker.waitForEvent('close', { timeout: 8_000 }),
-      ext.serviceWorker.evaluate(() => { setTimeout(() => chrome.runtime.reload(), 0); }),
-    ]);
-    // Chromium can wait for a message before starting the replacement worker.
-    const options = await ext.context.newPage();
-    await expect(async () => {
-      await options.goto(`chrome-extension://${ext.extensionId}/src/options/index.html`);
-      expect(await options.evaluate(() => chrome.runtime.sendMessage({ type: 'PING' })))
-        .toEqual({ ok: true, data: 'pong' });
-    }).toPass({ timeout: 8_000 });
-    const [worker] = ext.context.serviceWorkers();
-    expect(worker).not.toBe(ext.serviceWorker);
-    await options.close();
+    const worker = await reloadExtension(ext);
     expect(await worker.evaluate(async (tabId) => {
       try {
         await chrome.tabs.sendMessage(tabId, { type: 'PING' });
@@ -125,5 +130,53 @@ test.describe('extension reload', () => {
     await picker.getByText(prompt.title, { exact: true }).click();
     await expect(editor).toHaveValue(prompt.body);
     expect(ext.context.pages().some((tab) => tab.url().endsWith('#onboarding'))).toBe(false);
+  });
+
+  test('an orphaned script that never mounted cannot mount on editor focus after reload', async ({ ext }) => {
+    await (await ext.waitForOnboardingPage()).close();
+    const prompt = {
+      id: 'reload-focus', title: 'Reload focus test', body: 'Inserted by the fresh picker',
+      variables: [], folderId: null, tags: [], memo: null, sourceUrl: null,
+      favorite: false, createdAt: 1, updatedAt: 1, lastUsedAt: null, useCount: 0,
+    };
+    await ext.writeStorage({
+      'snapprompt:settings': {
+        language: 'en', popupMode: 'window', onboardingCompletedAt: 1,
+        floatingButton: true, allowedHosts: ['chatgpt.com'],
+      },
+      'snapprompt:prompts': [prompt],
+    });
+
+    const { page, tabId } = await ext.openMockPage('https://chatgpt.com/');
+    const editor = page.locator('#editor');
+    const host = page.locator('#snapprompt-root');
+    await expect(host).toHaveCount(0);
+
+    const worker = await reloadExtension(ext);
+    // Use a toolbar gesture to grant activeTab for on-demand injection.
+    await expect.poll(() => worker.evaluate(() => chrome.action.getPopup({}))).toBe('');
+    const [popup] = await Promise.all([
+      ext.context.waitForEvent('page'),
+      triggerExtensionAction(ext, page),
+    ]);
+    await popup.close();
+    expect(await worker.evaluate(async (tabId) => {
+      const files = chrome.runtime.getManifest().content_scripts![0].js!;
+      await chrome.scripting.executeScript({ target: { tabId }, files });
+      return chrome.tabs.sendMessage(tabId, { type: 'OPEN_PICKER' });
+    }, tabId)).toEqual({ ok: true });
+
+    const picker = host.locator('.sp-picker');
+    await expect(host).toHaveCount(1);
+    await picker.locator('input').press('Escape');
+    await expect(picker).toHaveCount(0);
+    await editor.focus();
+    await expect(host).toHaveCount(1);
+
+    await host.locator('.sp-fab').click();
+    await expect(picker).toBeVisible();
+    await picker.getByText(prompt.title, { exact: true }).click();
+    await expect(editor).toHaveValue(prompt.body);
+    await expect(host).toHaveCount(1);
   });
 });

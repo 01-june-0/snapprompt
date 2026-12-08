@@ -12,6 +12,7 @@ import { setLocale } from '@shared/i18n';
 import { getSettings, subscribe } from '@shared/store';
 import type { ThemePref } from '@shared/types';
 import { startFocusTracking, isEditable } from './insertion';
+import { hasRuntimeContext } from './runtime';
 
 // Allowlist (F9.9): this script is statically declared only on the built-in
 // LLM sites. The passive floating button shows only on hosts the user keeps in
@@ -30,7 +31,7 @@ let stopWatchingTheme: (() => void) | undefined;
 function applyOverlayTheme(host: HTMLElement) {
   applyTheme(theme, host);
   stopWatchingTheme?.();
-  stopWatchingTheme = watchSystemTheme(theme, host);
+  stopWatchingTheme = watchSystemTheme(theme, host, hasRuntimeContext);
 }
 
 function mount() {
@@ -57,6 +58,7 @@ function mount() {
 // mount lazily on first trigger to avoid touching every page eagerly
 let mounted = false;
 function ensureMounted() {
+  if (!hasRuntimeContext()) return;
   if (!mounted) { mount(); mounted = true; }
 }
 
@@ -66,6 +68,7 @@ let floatEl: HTMLElement | null = null;
 const FAB = 28;
 
 function positionFloat() {
+  if (!hasRuntimeContext()) return;
   if (!floatEl || !document.contains(floatEl)) {
     floatEl = null;
     floatingTarget.value = null;
@@ -93,7 +96,11 @@ function positionFloat() {
 }
 
 async function refreshSettings() {
-  const s = await getSettings();
+  if (!hasRuntimeContext()) return;
+  const s = await getSettings().catch((error: unknown) => {
+    if (hasRuntimeContext()) throw error;
+  });
+  if (!s || !hasRuntimeContext()) return;
   if (theme !== s.theme) {
     theme = s.theme;
     const host = document.getElementById(HOST_ID);
@@ -115,14 +122,16 @@ function initialize() {
   subscribe(refreshSettings);
 
   document.addEventListener('focusin', () => {
-    if (!floatingEnabled.value) return;
+    if (!hasRuntimeContext() || !floatingEnabled.value) return;
     const el = document.activeElement as HTMLElement | null;
     if (!el || el.id === HOST_ID) return;
     if (isEditable(el)) { ensureMounted(); floatEl = el; positionFloat(); }
   }, true);
 
   document.addEventListener('focusout', () => {
+    if (!hasRuntimeContext()) return;
     setTimeout(() => {
+      if (!hasRuntimeContext()) return;
       const el = document.activeElement as HTMLElement | null;
       if (!el || !isEditable(el)) { floatEl = null; floatingTarget.value = null; }
     }, 150);
@@ -132,6 +141,7 @@ function initialize() {
   window.addEventListener('resize', () => { if (floatEl) positionFloat(); });
 
   onMessage((msg) => {
+    if (!hasRuntimeContext()) return;
     // Explicit user actions (picker/save/insert) work wherever the script runs —
     // including sites injected on demand via the shortcut or right-click. Only the
     // passive floating button is gated by the allowlist (see floatingEnabled).
