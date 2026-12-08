@@ -36,7 +36,7 @@ SnapPrompt를 Chrome 웹스토어에 올리는 전체 절차와, 그대로 복�
 **a. 기본 정보** — 아래 "등록 텍스트" 사용
 - 카테고리: **생산성(Productivity)**
 - 개발자 대시보드의 **스토어 등록정보(Store listing)** 상단 언어 메뉴에서 한국어(`ko`), 영어(`en`), 일본어(`ja`), 중국어 간체(`zh_CN`)를 선택합니다. 일본어와 중국어 간체 등록정보를 추가하고, 각 언어의 **자세한 설명**을 해당 입력란에 붙여넣습니다. [Chrome의 등록정보 현지화 안내](https://developer.chrome.com/docs/webstore/cws-dashboard-listing#localize-your-listing)
-- **간단한 설명**은 업로드한 패키지의 현지화된 매니페스트에서 가져옵니다. 문구를 반영할 릴리스의 패키지를 만들기 전에 각 `public/_locales/<언어>/messages.json`의 `appDescription.message`에 아래 대응 문구를 붙여넣습니다. 현지화한 이름은 선택 사항이며 이 항목은 모든 언어에서 **SnapPrompt**를 사용합니다. [Chrome의 매니페스트 설명 안내](https://developer.chrome.com/docs/extensions/reference/manifest/description)
+- **간단한 설명**은 업로드한 패키지의 현지화된 매니페스트에서 가져옵니다. 각 `public/_locales/<언어>/messages.json`의 `appDescription.message`에 아래 문구가 반영되어 있습니다. 문구를 바꿀 때는 이 문서와 로케일 파일을 함께 갱신합니다. 현지화한 이름은 선택 사항이며 이 항목은 모든 언어에서 **SnapPrompt**를 사용합니다. [Chrome의 매니페스트 설명 안내](https://developer.chrome.com/docs/extensions/reference/manifest/description)
 
 **b. 그래픽** (모두 `docs/store/`에 준비됨)
 - 스토어 아이콘 128×128: `store-icon-128.png`

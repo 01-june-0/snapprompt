@@ -4,7 +4,7 @@
     "description": "확장 프로그램 이름."
   },
   "appDescription": {
-    "message": "웹서핑 중 발견한 LLM 프롬프트를 빠르게 저장하고 한 번에 꺼내 쓰세요.",
+    "message": "LLM 프롬프트를 로컬에 저장하고 단축키로 찾아, 변수를 채운 뒤 지원되는 웹페이지의 입력창에 삽입하세요.",
     "description": "확장 프로그램 설명."
   },
   "cmdOpenPicker": {

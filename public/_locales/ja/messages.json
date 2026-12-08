@@ -3,7 +3,7 @@
     "message": "SnapPrompt"
   },
   "appDescription": {
-    "message": "ウェブ閲覧中に見つけたLLMプロンプトをすばやく保存し、ワンクリックで再利用できます。"
+    "message": "LLMプロンプトをローカルに保存。ショートカットで呼び出し、変数を入力して、対応するウェブページの入力欄に挿入できます。"
   },
   "cmdOpenPicker": {
     "message": "プロンプトピッカーを開く",

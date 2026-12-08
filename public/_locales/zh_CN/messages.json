@@ -3,7 +3,7 @@
     "message": "SnapPrompt"
   },
   "appDescription": {
-    "message": "快速保存浏览网页时发现的大语言模型提示词，一键重复使用。"
+    "message": "将大语言模型提示词保存在本地，用快捷键调出，填好变量后即可插入受支持网页的输入框。"
   },
   "cmdOpenPicker": {
     "message": "打开提示词选择器",

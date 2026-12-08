@@ -310,10 +310,10 @@
   1. Chrome UI 언어를 `en`, `ko`, `ja`, `zh_CN`으로 각각 설정(또는 `--lang=` 플래그로 실행)하고 `chrome://extensions`를 연다.
   2. 각 언어에서 SnapPrompt 카드의 이름(`appName`)과 설명(`appDescription`)을 확인한다.
 - **기대 결과**:
-  - `en`: `SnapPrompt` / `Quickly save LLM prompts you find while browsing and reuse them in one click.`
-  - `ko`: `SnapPrompt` / `웹서핑 중 발견한 LLM 프롬프트를 빠르게 저장하고 한 번에 꺼내 쓰세요.`
-  - `ja`: `SnapPrompt` / `ウェブ閲覧中に見つけたLLMプロンプトをすばやく保存し、ワンクリックで再利用できます。`
-  - `zh_CN`: `SnapPrompt` / `快速保存浏览网页时发现的大语言模型提示词，一键重复使用。`
+  - `en`: `SnapPrompt` / `Save LLM prompts locally, find them with a shortcut, fill in variables, and insert them into fields on supported web pages.`
+  - `ko`: `SnapPrompt` / `LLM 프롬프트를 로컬에 저장하고 단축키로 찾아, 변수를 채운 뒤 지원되는 웹페이지의 입력창에 삽입하세요.`
+  - `ja`: `SnapPrompt` / `LLMプロンプトをローカルに保存。ショートカットで呼び出し、変数を入力して、対応するウェブページの入力欄に挿入できます。`
+  - `zh_CN`: `SnapPrompt` / `将大语言模型提示词保存在本地，用快捷键调出，填好变量后即可插入受支持网页的输入框。`
 
 ---
 
