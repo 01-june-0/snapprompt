@@ -19,6 +19,7 @@ import { t, dateLocale } from '@shared/i18n';
 import { uuid } from '@shared/id';
 import { PromptOptionsEditor, type ImageOptionsValue } from '@/components/PromptOptionsEditor';
 import { PromptHistory } from '@/components/PromptHistory';
+import { useCommands } from './useCommands';
 
 type Tab = 'general' | 'stats' | 'history' | 'prompts' | 'folders' | 'tags' | 'backup' | 'shortcuts' | 'data' | 'about';
 
@@ -697,13 +698,27 @@ function Backup({ settings, patch, flash, onRestore }: { settings: Settings; pat
 
 /* ---------- Shortcuts ---------- */
 function Shortcuts() {
+  const commands = useCommands();
   return (
     <>
       <h2 class="op-panel-title">{t('opt.nav.shortcuts')}</h2>
       <p class="op-panel-desc">{t('opt.shortcuts.desc')}</p>
       <div class="op-card">
-        <div class="op-setting"><div class="op-setting-info"><div class="op-setting-label">{t('opt.shortcuts.picker')}</div><div class="op-setting-hint">{t('opt.shortcuts.pickerHint')}</div></div></div>
-        <div class="op-setting"><div class="op-setting-info"><div class="op-setting-label">{t('opt.shortcuts.save')}</div><div class="op-setting-hint">{t('opt.shortcuts.saveHint')}</div></div></div>
+        {([
+          ['open-picker', 'opt.shortcuts.picker', 'opt.shortcuts.pickerHint'],
+          ['save-selection', 'opt.shortcuts.save', 'opt.shortcuts.saveHint'],
+        ] as const).map(([name, label, hint]) => {
+          const shortcut = commands?.find((command) => command.name === name)?.shortcut;
+          return (
+            <div class="op-setting" key={name}>
+              <div class="op-setting-info">
+                <div class="op-setting-label">{t(label)}</div>
+                <div class="op-setting-hint">{t(hint)}</div>
+              </div>
+              {shortcut ? <kbd class="kbd-big">{shortcut}</kbd> : commands && <span class="op-setting-hint">{t('opt.shortcuts.notSet')}</span>}
+            </div>
+          );
+        })}
       </div>
       <div class="op-banner info" style="margin-top:16px">
         {t('opt.shortcuts.banner')}

@@ -2,11 +2,14 @@ import { useState } from 'preact/hooks';
 import { updateLibrary, storageErrorKey } from '@shared/store';
 import { buildSamplePrompts } from '@shared/samples';
 import { t } from '@shared/i18n';
+import { useCommands } from './useCommands';
 
 export function Onboarding() {
   const [step, setStep] = useState(1);
   const [addSamples, setAddSamples] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const commands = useCommands();
+  const pickerShortcut = commands?.find((command) => command.name === 'open-picker')?.shortcut;
 
   async function finish() {
     try {
@@ -56,8 +59,7 @@ export function Onboarding() {
               <p>{t('ob.step1.desc')}</p>
               <div class="ob-content">
                 <div class="kbd-display">
-                  <span class="kbd-big">⌘</span><span>+</span><span class="kbd-big">⇧</span><span>+</span><span class="kbd-big">L</span>
-                  <span style="margin-left:8px;color:var(--text-muted);font-size:var(--text-sm)">{t('ob.recommended')}</span>
+                  {pickerShortcut ? <kbd class="kbd-big">{pickerShortcut}</kbd> : commands && <span class="op-setting-hint">{t('opt.shortcuts.notSet')}</span>}
                 </div>
                 <button class="op-btn secondary" onClick={() => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' })}>{t('ob.openShortcuts')}</button>
               </div>

@@ -132,7 +132,7 @@ LLM이 일상화되면서 좋은 프롬프트를 발견하는 일이 잦다. 하
 ```
 [1] LLM 사이트 또는 아무 contenteditable/textarea에 포커스
 
-[2] 단축키 입력 (사용자 지정)
+[2] 현재 설정된 피커 단축키 입력 (기본값 또는 사용자 지정)
 
 [3] Spotlight 스타일 피커가 페이지 위에 오버레이
    ├─ 검색 인풋 + 결과 리스트
@@ -255,7 +255,7 @@ LLM이 일상화되면서 좋은 프롬프트를 발견하는 일이 잦다. 하
 - F9.1 폴더 관리 (트리 뷰, CRUD)
 - F9.2 태그 관리 (목록, 이름변경/병합/삭제)
 - F9.3 백업 설정 (수동 내보내기/가져오기, 마지막 백업 시각, 스냅샷 롤백 — 자동 백업 주기는 제거됨)
-- F9.4 단축키 안내 (실제 변경은 `chrome://extensions/shortcuts` 링크)
+- F9.4 피커 열기와 선택 텍스트 저장의 현재 단축키 또는 미설정 상태 표시. 기본값을 제공하며 `chrome://extensions/shortcuts`에서 지정·변경 가능
 - F9.5 플로팅 버튼 ON/OFF
 - F9.6 테마: 시스템 / 라이트 / 다크
 - F9.7 언어: 시스템 / 한국어 / 영어
@@ -295,7 +295,7 @@ LLM이 일상화되면서 좋은 프롬프트를 발견하는 일이 잦다. 하
 ### F14. 온보딩
 
 - F14.1 첫 설치 시 옵션 페이지가 새 탭으로 자동 오픈
-- F14.2 4단계 가이드 (단축키 안내 → 샘플 추가 → 기능 하이라이트 → 테마/언어 확인)
+- F14.2 4단계 가이드 (현재 피커 단축키 또는 미설정 상태 표시 및 Chrome 단축키 설정 안내 → 샘플 추가 → 기능 하이라이트 → 테마/언어 확인)
 - F14.3 샘플 프롬프트 5개(핵심 요약&할 일, 코드 리뷰, 자연스러운 번역, 이미지 프롬프트, 쉬운 설명) 추가 옵션 — 이미지 샘플은 kind=image + 파라미터/네거티브 포함
 - F14.4 "건너뛰기/완료" 후에는 옵션 페이지 일반 뷰로 진입
 
@@ -588,14 +588,20 @@ snapprompt:meta        → { schemaVersion: 2 }
     }
   ],
   "commands": {
-    "open-picker": { "description": "Open prompt picker" },
-    "save-selection": { "description": "Save selected text" }
+    "open-picker": {
+      "description": "Open prompt picker",
+      "suggested_key": { "default": "Ctrl+Shift+L", "mac": "Command+Shift+L" }
+    },
+    "save-selection": {
+      "description": "Save selected text",
+      "suggested_key": { "default": "Alt+Shift+S", "mac": "Alt+Shift+S" }
+    }
   }
 }
 ```
 
 > **v1.0.0 권한 최소화(웹스토어 심사 대응 — 2회 반려 후 승인 우선)**: 광범위 `host_permissions: ["<all_urls>"]`·`unlimitedStorage`·`downloads`·`alarms`에 더해 **광범위 `optional_host_permissions(*://*/*)`까지 모두 제거**. 호스트 접근은 콘텐츠 스크립트의 정적 `matches`(=`DEFAULT_ALLOWED_HOSTS`, named LLM 사이트)로만 한정. 그 외 사이트는 우클릭/단축키 사용자 제스처 시 `activeTab`+`scripting.executeScript`로 현재 탭에만 1회 on-demand 주입(백그라운드 자동/임의 주입·동적 등록 없음).
-> `commands`에 `suggested_key`를 일부러 두지 않음 → 사용자가 `chrome://extensions/shortcuts`에서 지정. 온보딩에서 안내.
+> 초기에는 `commands`에 `suggested_key`를 일부러 두지 않고 사용자가 지정하도록 함 (v1.x: 위 기본값을 제안하도록 변경). Chrome이 세로 탭 접기·펼치기에 같은 키를 예약하면 피커 단축키가 자동 등록되지 않음. 온보딩과 옵션에는 실제 등록 상태를 표시하며, `chrome://extensions/shortcuts`에서 지정·변경할 수 있음.
 
 ### 8.2 모듈 구조
 
@@ -744,7 +750,7 @@ type Message =
 | ID | 질문 | 상태 |
 | --- | --- | --- |
 | ~~Q1~~ | 변수 기본값 문법 | ✅ `{{name|default}}` |
-| ~~Q2~~ | 단축키 기본값 | ✅ 기본값 없음, 사용자 지정 |
+| ~~Q2~~ | 단축키 기본값 | ✅ 초기에는 기본값 없이 사용자 지정. v1.x부터 피커는 Ctrl+Shift+L (macOS ⌘⇧L), 선택 텍스트 저장은 Alt+Shift+S (macOS ⌥⇧S)를 기본값으로 제공 |
 | ~~Q3~~ | 폴더 계층 깊이 | ✅ 무제한 |
 | ~~Q4~~ | 자동 백업 기본 주기 | ✅→폐지: v1.0.0에서 자동 백업 제거(권한 최소화), 수동 export만 |
 | ~~Q5~~ | 검색 방식 | ✅ Fuse.js 퍼지 검색 |

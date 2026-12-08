@@ -63,9 +63,11 @@ export default defineManifest({
   commands: {
     'open-picker': {
       description: '__MSG_cmdOpenPicker__',
+      suggested_key: { default: 'Ctrl+Shift+L', mac: 'Command+Shift+L' },
     },
     'save-selection': {
       description: '__MSG_cmdSaveSelection__',
+      suggested_key: { default: 'Alt+Shift+S', mac: 'Alt+Shift+S' },
     },
   },
 });
