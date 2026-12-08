@@ -590,7 +590,7 @@ snapprompt:meta        → { schemaVersion: 2 }
   "commands": {
     "open-picker": {
       "description": "Open prompt picker",
-      "suggested_key": { "default": "Ctrl+Shift+L", "mac": "Command+Shift+L" }
+      "suggested_key": { "default": "Alt+Shift+U", "mac": "Alt+Shift+U" }
     },
     "save-selection": {
       "description": "Save selected text",
@@ -601,7 +601,9 @@ snapprompt:meta        → { schemaVersion: 2 }
 ```
 
 > **v1.0.0 권한 최소화(웹스토어 심사 대응 — 2회 반려 후 승인 우선)**: 광범위 `host_permissions: ["<all_urls>"]`·`unlimitedStorage`·`downloads`·`alarms`에 더해 **광범위 `optional_host_permissions(*://*/*)`까지 모두 제거**. 호스트 접근은 콘텐츠 스크립트의 정적 `matches`(=`DEFAULT_ALLOWED_HOSTS`, named LLM 사이트)로만 한정. 그 외 사이트는 우클릭/단축키 사용자 제스처 시 `activeTab`+`scripting.executeScript`로 현재 탭에만 1회 on-demand 주입(백그라운드 자동/임의 주입·동적 등록 없음).
-> 초기에는 `commands`에 `suggested_key`를 일부러 두지 않고 사용자가 지정하도록 함 (v1.x: 위 기본값을 제안하도록 변경). Chrome이 세로 탭 접기·펼치기에 같은 키를 예약하면 피커 단축키가 자동 등록되지 않음. 온보딩과 옵션에는 실제 등록 상태를 표시하며, `chrome://extensions/shortcuts`에서 지정·변경할 수 있음.
+> 초기에는 `commands`에 `suggested_key`를 일부러 두지 않고 사용자가 지정하도록 함 (v1.x: 위 기본값을 제안하도록 변경). 온보딩과 옵션에는 실제 등록 상태를 표시하며, `chrome://extensions/shortcuts`에서 지정·변경할 수 있음.
+>
+> Chrome이 기존 피커 키(Ctrl+Shift+L / Command+Shift+L)를 세로 탭 접기·펼치기용으로 예약해 자동 등록되지 않아, 피커 기본값을 Alt+Shift+U(macOS ⌥⇧U)로 변경함.
 
 ### 8.2 모듈 구조
 
@@ -750,7 +752,7 @@ type Message =
 | ID | 질문 | 상태 |
 | --- | --- | --- |
 | ~~Q1~~ | 변수 기본값 문법 | ✅ `{{name|default}}` |
-| ~~Q2~~ | 단축키 기본값 | ✅ 초기에는 기본값 없이 사용자 지정. v1.x부터 피커는 Ctrl+Shift+L (macOS ⌘⇧L), 선택 텍스트 저장은 Alt+Shift+S (macOS ⌥⇧S)를 기본값으로 제공 |
+| ~~Q2~~ | 단축키 기본값 | ✅ 초기에는 기본값 없이 사용자 지정. v1.x부터 피커는 Alt+Shift+U (macOS ⌥⇧U), 선택 텍스트 저장은 Alt+Shift+S (macOS ⌥⇧S)를 기본값으로 제공 |
 | ~~Q3~~ | 폴더 계층 깊이 | ✅ 무제한 |
 | ~~Q4~~ | 자동 백업 기본 주기 | ✅→폐지: v1.0.0에서 자동 백업 제거(권한 최소화), 수동 export만 |
 | ~~Q5~~ | 검색 방식 | ✅ Fuse.js 퍼지 검색 |

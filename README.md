@@ -93,7 +93,7 @@ npm run build      # 타입체크 + 프로덕션 빌드 → dist/
 1. `chrome://extensions` 접속 → 우측 상단 **개발자 모드** 켜기
 2. **압축해제된 확장 프로그램을 로드** → `dist/` 폴더 선택
 3. 설치되면 온보딩 탭이 자동으로 열립니다
-4. 설치 시 **프롬프트 피커 열기** ⌘⇧L / Ctrl+Shift+L, **선택 텍스트 저장** ⌥⇧S / Alt+Shift+S를 기본 단축키로 제안합니다 (macOS / Windows·Linux). Chrome에서 세로 탭 접기·펼치기에 같은 키를 사용하면 피커 단축키가 미설정으로 표시됩니다. `chrome://extensions/shortcuts`에서 단축키를 지정하거나 변경할 수 있습니다.
+4. 새로 설치할 때 **프롬프트 피커 열기** ⌥⇧U / Alt+Shift+U, **선택 텍스트 저장** ⌥⇧S / Alt+Shift+S를 기본 단축키로 제안합니다 (macOS / Windows·Linux). 설치 시 이미 사용 중인 키는 미설정으로 표시될 수 있습니다. `chrome://extensions/shortcuts`에서 단축키를 지정하거나 변경할 수 있습니다.
 
 ### 개발 모드 (HMR)
 ```bash

@@ -59,12 +59,14 @@
 ## 2. 단축키 (`chrome.commands`)
 
 > `manifest.config.ts`에 정의된 커맨드:
-> - `open-picker` (`Open prompt picker`) — 기본 키 미지정 (`suggested_key` 없음)
-> - `save-selection` (`Save selected text as a prompt`) — 기본 키 미지정 (`suggested_key` 없음)
+> - `open-picker` (`Open prompt picker`) — 기본 키 ⌥⇧U / Alt+Shift+U (macOS / Windows·Linux)
+> - `save-selection` (`Save selected text as a prompt`) — 기본 키 ⌥⇧S / Alt+Shift+S (macOS / Windows·Linux)
+>
+> 제안 단축키는 새로 설치할 때만 적용된다. 기존 사용자의 단축키 설정은 업데이트 후에도 유지된다.
 
 ### 2.1 단축키 등록 및 LLM 사이트 동작
 - [ ] Pass / [ ] Fail
-- **사전 조건**: `chrome://extensions/shortcuts`에서 SnapPrompt의 두 커맨드에 단축키를 직접 지정한다(예: `Open prompt picker` → `⌘⇧L` / `Ctrl+Shift+L`, `Save selected text as a prompt` → `⌘⇧S` / `Ctrl+Shift+S`). 저장된 프롬프트가 1개 이상 존재.
+- **사전 조건**: `chrome://extensions/shortcuts`에서 SnapPrompt의 두 단축키가 등록되어 있는지 확인한다. 미설정이면 해당 단축키를 지정한다. 저장된 프롬프트가 1개 이상 존재.
 - **테스트 단계**:
   1. 지원 LLM 사이트(예: `https://chatgpt.com/`)에 접속해 본문 텍스트 일부를 드래그 선택한다.
   2. `save-selection` 단축키를 누른다.
@@ -94,6 +96,18 @@
   3. 서비스 워커 콘솔과 `chrome://extensions`의 **오류** 버튼을 확인한다.
 - **기대 결과**:
   - 브라우저 제한으로 주입이 차단되지만 확장 프로그램이 크래시하거나 미처리 예외(`Uncaught (in promise)`)를 남기지 않고 조용히 실패한다.
+
+### 2.4 옵션과 온보딩의 단축키 표시
+- [ ] Pass / [ ] Fail
+- **사전 조건**: 두 기본 키와 충돌하는 단축키가 없는 새 Chrome 프로필에 SnapPrompt를 설치하고 온보딩 1단계를 띄워 둔다.
+- **테스트 단계**:
+  1. `chrome://extensions/shortcuts`에서 피커와 선택 텍스트 저장에 위 기본 키가 등록되었는지 확인한다.
+  2. 온보딩 1단계에서 피커 단축키를 확인한다. 별도 탭에서 **옵션 → 단축키**를 열어 두 항목을 확인한다.
+  3. `chrome://extensions/shortcuts`에서 두 단축키를 지운 뒤 옵션과 온보딩 탭으로 각각 돌아간다.
+  4. Chrome 단축키 설정에서 사용 가능한 키를 다시 지정한 뒤 옵션과 온보딩 탭으로 돌아간다.
+- **기대 결과**:
+  - 옵션의 두 단축키와 온보딩 1단계의 피커 단축키가 Chrome 설정과 일치한다.
+  - 단축키를 지우면 해당 항목에 **미설정**이 표시되고, 다시 지정하면 탭으로 돌아올 때 새 단축키가 표시된다.
 
 ---
 

@@ -224,6 +224,7 @@
   .kick{font-size:.75rem;font-weight:var(--w-semi);color:var(--text-accent);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
   .ob-body h3{font-size:1.25rem;font-weight:var(--w-bold);margin-bottom:6px}.ob-body>p{color:var(--text-muted);font-size:.8125rem;margin-bottom:24px;line-height:1.6}
   .prog{height:3px;background:var(--bg-subtle);border-radius:var(--r-full);overflow:hidden;margin-bottom:24px}.prog i{display:block;height:100%;width:25%;background:var(--grad)}
+  .ob-key{display:inline-flex;align-items:center;justify-content:center;height:48px;min-width:48px;padding:0 16px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--r-lg);font-family:var(--mono);font-size:1.25rem;font-weight:600;box-shadow:var(--sh-sm)}
   .kbdd{display:flex;align-items:center;gap:10px;justify-content:center;padding:32px;background:var(--bg-subtle);border-radius:var(--r-2xl);margin-bottom:16px}
   .obfoot{display:flex;align-items:center;justify-content:space-between;margin-top:32px;padding-top:20px;border-top:1px solid var(--border-subtle)}
 </style>
@@ -431,9 +432,9 @@ Negative prompt: blurry, text, watermark, low quality</div></div>
     </div>
     <div class="ob-body">
       <div class="prog"><i></i></div>
-      <div class="kick">STEP 1 / 4</div><h3>단축키 확인</h3><p>프롬프트 피커에 기본 단축키가 있어요. Chrome 단축키 설정에서 변경할 수 있어요.</p>
+      <div class="kick">STEP 1 / 4</div><h3>단축키 확인</h3><p>현재 피커 단축키는 아래에서 확인할 수 있어요. Chrome 단축키 설정에서 지정하거나 변경할 수 있어요.</p>
       <div style="flex:1">
-        <div class="kbdd"><span style="margin-top:2px;color:var(--text-muted);font-size:.75rem">미설정</span></div>
+        <div class="kbdd"><kbd class="ob-key">⌥⇧U</kbd></div>
         <span class="btn g">chrome://extensions/shortcuts 열기</span>
       </div>
       <div class="obfoot"><span style="color:var(--text-muted);font-size:.8125rem">건너뛰기</span><span class="btn p">다음</span></div>
