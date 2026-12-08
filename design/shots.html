@@ -40,43 +40,8 @@
   .frame.active{display:flex}
   svg{display:block}
 
-  /* ===== generic popup-style surface ===== */
-  .sp{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--r-xl);
-    box-shadow:var(--sh-2xl);overflow:hidden;display:flex;flex-direction:column;font-size:.8125rem;color:var(--text-primary)}
-  .sp-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border-subtle)}
-  .mark{width:24px;height:24px;border-radius:var(--r-md);background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:var(--sh-sm)}
-  .nm{font-weight:var(--w-semi);font-size:.9375rem}
-  .hacts{margin-left:auto;display:flex;gap:4px;color:var(--text-muted)}
-  .ib{width:28px;height:28px;border-radius:var(--r-md);display:grid;place-items:center}
-  .tb{padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:8px}
-  .srch{display:flex;align-items:center;gap:8px;height:34px;border-radius:var(--r-md);background:var(--bg-subtle);padding:0 12px;color:var(--text-muted)}
-  .chips{display:flex;gap:6px;align-items:center}
-  .chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:var(--r-sm);background:var(--bg-subtle);color:var(--text-secondary);font-size:.75rem;font-weight:var(--w-med)}
-  .chip.on{background:var(--accent-soft);color:var(--text-accent);border:1px solid var(--border-accent)}
-  .sort{margin-left:auto;font-size:.75rem;color:var(--text-muted)}
-  .body{flex:1;display:flex;min-height:0}
-  .side{width:160px;flex-shrink:0;background:var(--bg-surface);border-right:1px solid var(--border-subtle);padding:6px;overflow:hidden}
-  .fld{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:var(--r-sm);font-size:.75rem;color:var(--text-secondary)}
-  .fld.on{background:var(--accent-soft);color:var(--text-accent);font-weight:var(--w-semi)}
-  .fld .c{margin-left:auto;font-size:10px;color:var(--text-muted);font-family:var(--mono)}
-  .fld.nest{padding-left:22px}
-  .slbl{font-size:10px;font-weight:var(--w-semi);color:var(--text-muted);letter-spacing:.04em;text-transform:uppercase;padding:10px 8px 4px}
-  .list{flex:1;overflow:hidden;padding:0}
-  .card{margin:10px 10px 0;padding:11px;border:1px solid var(--border-subtle);border-radius:var(--r-lg);background:var(--bg-surface)}
-  .card .h{display:flex;align-items:center;gap:8px}
-  .chk{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border-default);flex-shrink:0}
-  .star{color:var(--warning-500)}
-  .ct{font-weight:var(--w-semi);font-size:.8125rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .vb{font-size:10px;background:var(--accent-soft);color:var(--text-accent);padding:1px 6px;border-radius:4px;font-weight:var(--w-semi)}
-  .cp{font-size:11px;color:var(--text-muted);margin-top:6px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .cm{display:flex;gap:5px;margin-top:8px;align-items:center}
-  .tag{font-size:10px;background:var(--bg-subtle);color:var(--text-secondary);padding:1px 6px;border-radius:4px}
-  .acts{margin-left:auto;display:flex;gap:4px}
-  .a{font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid var(--border-default);background:var(--bg-surface);color:var(--text-primary)}
-  .a.pri{background:var(--accent);color:#fff;border-color:transparent}
-  .foot{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--border-subtle)}
-  .new{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:var(--r-md);background:var(--grad);color:#fff;font-size:.8125rem;font-weight:var(--w-med)}
-  .cnt{font-size:11px;color:var(--text-muted);font-family:var(--mono)}
+  .kind{font-size:13px;flex-shrink:0}
 
   /* ===== faux LLM page ===== */
   .page{position:absolute;inset:0;background:#fff;overflow:hidden}
@@ -115,25 +80,6 @@
   .pk-foot{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-top:1px solid var(--border-subtle);background:var(--bg-subtle);font-size:.75rem;color:var(--text-muted)}
   .pk-hints{display:flex;gap:12px}
 
-  /* ===== modal (vars / save) ===== */
-  .modal{width:520px;max-width:90vw;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--r-2xl);box-shadow:var(--sh-2xl);overflow:hidden}
-  .mh{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border-subtle)}
-  .mh .ic{width:32px;height:32px;border-radius:var(--r-md);background:var(--grad);color:#fff;display:grid;place-items:center}
-  .mh h3{font-size:.9375rem;font-weight:var(--w-semi);flex:1}.mh .sub{font-size:11px;color:var(--text-muted);margin-top:1px}
-  .mb{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
-  .fl{display:flex;flex-direction:column;gap:6px}
-  .lb{display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:var(--w-semi);color:var(--text-secondary)}
-  .nt{display:inline-flex;padding:1px 6px;border-radius:4px;background:var(--accent-soft);color:var(--text-accent);font-family:var(--mono);font-size:11px;font-weight:var(--w-semi)}
-  .inp{height:36px;padding:0 12px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--r-md);color:var(--text-primary);font-size:.8125rem;display:flex;align-items:center}
-  .inp.foc{border-color:var(--violet-500);box-shadow:0 0 0 3px var(--violet-200)}
-  [data-theme="dark"] .inp.foc{box-shadow:0 0 0 3px rgba(139,92,246,.35)}
-  .ta{min-height:84px;padding:8px 12px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--r-md);font-family:var(--mono);font-size:12px;line-height:1.5;color:var(--text-secondary)}
-  .colorrow{display:flex;align-items:center;gap:8px}
-  .swatch{width:44px;height:36px;border-radius:var(--r-md);border:1px solid var(--border-default);flex-shrink:0}
-  .prev{background:var(--bg-subtle);border:1px solid var(--border-subtle);border-radius:var(--r-md);padding:12px;font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--text-secondary);white-space:pre-wrap}
-  .hl{background:var(--accent-soft);color:var(--text-accent);padding:1px 5px;border-radius:3px;font-weight:var(--w-semi)}
-  .mf{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--border-subtle);background:var(--bg-subtle)}
-  .btns{margin-left:auto;display:flex;gap:8px}
   .btn{height:34px;padding:0 16px;border-radius:var(--r-md);font-size:.8125rem;font-weight:var(--w-med);display:inline-flex;align-items:center;gap:6px}
   .btn.g{background:transparent;border:1px solid var(--border-default);color:var(--text-secondary)}
   .btn.p{background:var(--grad);color:#fff;box-shadow:var(--sh-sm)}
@@ -161,55 +107,6 @@
   .track i{display:block;height:100%;background:var(--grad);border-radius:var(--r-full)}
   .bs{width:48px;text-align:right;font-size:11px;color:var(--text-muted);font-family:var(--mono)}
 
-  /* ===== Round C/D additions ===== */
-  /* mode switch + pin bar + kind badge (popup) */
-  .modesw{display:inline-flex;gap:2px;padding:2px;border-radius:var(--r-md);background:var(--bg-subtle)}
-  .modesw .m{width:26px;height:24px;border-radius:var(--r-sm);display:grid;place-items:center;color:var(--text-muted)}
-  .modesw .m.on{background:var(--grad);color:#fff}
-  .pinbar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 10px 2px}
-  .pin{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:var(--r-full);border:1px solid var(--border-default);background:var(--bg-surface);font-size:11px;color:var(--text-secondary)}
-  .pin .star{color:var(--warning-500)}
-  .kind{font-size:13px;flex-shrink:0}
-  /* param toggles + recent chips (vars modal) */
-  .ptog{display:flex;flex-direction:column;gap:9px}
-  .prow{display:flex;align-items:center;gap:10px}
-  .prow.off{opacity:.5}
-  .sw{width:34px;height:19px;border-radius:var(--r-full);background:var(--accent);position:relative;flex-shrink:0}
-  .sw.off{background:var(--border-default)}
-  .sw::after{content:'';width:15px;height:15px;border-radius:50%;background:#fff;position:absolute;top:2px;left:17px}
-  .sw.off::after{left:2px}
-  .pname{flex:1;font-size:13px}
-  .pval{height:28px;padding:0 9px;border:1px solid var(--border-default);border-radius:var(--r-sm);background:var(--bg-surface);font-size:12px;display:inline-flex;align-items:center;color:var(--text-secondary);font-family:var(--mono)}
-  .recent{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .rlbl{font-size:11px;color:var(--text-muted)}
-  .rchip{padding:3px 9px;border-radius:var(--r-full);border:1px solid var(--border-default);background:var(--bg-surface);font-size:11px;color:var(--text-secondary)}
-  /* image options editor */
-  .ioseg{display:inline-flex;gap:2px;padding:2px;border-radius:var(--r-md);background:var(--bg-subtle)}
-  .ioseg .s{padding:5px 13px;border-radius:var(--r-sm);font-size:.75rem;color:var(--text-secondary);font-weight:var(--w-med)}
-  .ioseg .s.on{background:var(--grad);color:#fff}
-  .iosec{border:1px solid var(--border-subtle);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg-surface)}
-  .iohd{font-size:.75rem;font-weight:var(--w-semi);color:var(--text-primary)}
-  .iochips{display:flex;flex-wrap:wrap;gap:5px}
-  .iochip{padding:3px 9px;border-radius:var(--r-full);border:1px solid var(--border-default);background:var(--bg-surface);font-size:11px;color:var(--text-secondary)}
-  .iopack{font-size:11px;color:var(--text-muted)}
-  .ioout{font-family:var(--mono);font-size:11.5px;line-height:1.55;color:var(--text-secondary);background:var(--bg-subtle);border-radius:var(--r-sm);padding:10px;white-space:pre-wrap}
-  .iotok{font-family:var(--mono);font-size:11px;color:var(--text-accent);background:var(--bg-subtle);padding:2px 7px;border-radius:4px;align-self:flex-start}
-  /* history */
-  .dhwrap{border:1px solid var(--border-subtle);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg-surface)}
-  .dhhd{display:flex;align-items:center;justify-content:space-between}
-  .dhrow{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:var(--r-sm);border:1px solid transparent}
-  .dhrow.sel{border-color:var(--border-accent);background:var(--accent-soft)}
-  .dhck{width:15px;height:15px;border:1.5px solid var(--border-default);border-radius:3px;flex-shrink:0;display:grid;place-items:center}
-  .dhrow.sel .dhck{background:var(--accent);border-color:var(--accent);color:#fff}
-  .dhm{flex:1;min-width:0}
-  .dht{font-size:11px;color:var(--text-secondary);font-weight:var(--w-med)}
-  .dhp{font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dhre{font-size:11px;padding:3px 10px;border:1px solid var(--border-default);border-radius:var(--r-sm);color:var(--text-secondary)}
-  .dhcmp{display:flex;gap:8px}
-  .dhcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-  .dhch{font-size:11px;font-weight:var(--w-semi);color:var(--text-accent)}
-  .dhcb{font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--text-secondary);background:var(--bg-subtle);border-radius:var(--r-sm);padding:8px;white-space:pre-wrap}
-
   /* ===== onboarding ===== */
   .ob{width:min(960px,94vw);background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--r-3xl);box-shadow:var(--sh-2xl);overflow:hidden;display:grid;grid-template-columns:340px 1fr;min-height:520px}
   .ob-hero{background:linear-gradient(160deg,var(--violet-500),var(--violet-700) 55%,var(--violet-900));color:#fff;padding:40px 32px;display:flex;flex-direction:column}
@@ -228,56 +125,77 @@
   .kbdd{display:flex;align-items:center;gap:10px;justify-content:center;padding:32px;background:var(--bg-subtle);border-radius:var(--r-2xl);margin-bottom:16px}
   .obfoot{display:flex;align-items:center;justify-content:space-between;margin-top:32px;padding-top:20px;border-top:1px solid var(--border-subtle)}
 </style>
+<script>
+  const params = new URLSearchParams(location.search);
+  const shot = location.hash.slice(1) || params.get('shot') || 'popup';
+  if (['popup', 'vars', 'save', 'image', 'history'].includes(shot)) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'shots-ui.css';
+    document.head.append(css);
+  }
+</script>
 </head>
 <body>
 
 <!-- =========== POPUP =========== -->
 <div class="frame" data-shot="popup">
-  <div class="sp" style="width:600px;height:600px">
-    <div class="sp-head">
-      <div class="mark"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-2 8 4 5-7-2-7 4 2-9-4-4z"/></svg></div>
-      <div class="nm">SnapPrompt</div>
-      <div class="hacts">
-        <div class="ib"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
-        <div class="modesw">
-          <div class="m on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9V3"/><path d="M9 6l3-3 3 3"/></svg></div>
-          <div class="m"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></div>
-          <div class="m"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></div>
+  <div class="pp">
+    <div class="pp-header">
+      <div class="pp-mark"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-2 8 4 5-7-2-7 4 2-9-4-4z"/></svg></div>
+      <div class="pp-name">SnapPrompt</div>
+      <div class="pp-header-actions">
+        <button class="pp-icon-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        <div class="pp-modes">
+          <button class="pp-icon-btn active"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9V3"/><path d="M9 6l3-3 3 3"/></svg></button>
+          <button class="pp-icon-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></button>
+          <button class="pp-icon-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
         </div>
-        <div class="ib"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+        <button class="pp-icon-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
     </div>
-    <div class="tb">
-      <div class="srch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span style="font-size:.8125rem">프롬프트 검색...</span><span class="kbd" style="margin-left:auto">⌘K</span></div>
-      <div class="chips">
-        <span class="chip on"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>전체 폴더 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
-        <span class="chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8"/></svg> 즐겨찾기</span>
-        <span class="sort">최근 사용 ▾</span>
+    <div class="pp-toolbar">
+      <div class="pp-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input data-i18n-placeholder="popup.search"></div>
+      <div class="pp-chips">
+        <button class="pp-chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span data-i18n="popup.allFolders"></span><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <button class="pp-chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8"/></svg><span data-i18n="popup.favorites"></span></button>
+        <button class="pp-chip" data-i18n="popup.kindAll"></button>
+        <select class="pp-sort">
+          <option data-i18n="popup.sort.recentUsed"></option>
+          <option data-i18n="popup.sort.recentSaved"></option>
+          <option data-i18n="popup.sort.mostUsed"></option>
+          <option data-i18n="popup.sort.name"></option>
+        </select>
       </div>
     </div>
-    <div class="body">
-      <div class="side">
-        <div class="fld on"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>전체<span class="c">12</span></div>
-        <div class="fld"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>코딩<span class="c">5</span></div>
-        <div class="fld nest"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>리뷰<span class="c">3</span></div>
-        <div class="fld"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>영어<span class="c">3</span></div>
-        <div class="fld" style="color:var(--text-disabled)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>분류 없음<span class="c">1</span></div>
-        <div class="slbl">Tags</div>
-        <div class="fld"><span style="color:var(--text-accent)">#</span>리뷰<span class="c">3</span></div>
-        <div class="fld"><span style="color:var(--text-accent)">#</span>영어<span class="c">5</span></div>
+    <div class="pp-main">
+      <div class="pp-body">
+        <div class="pp-pinbar"></div>
       </div>
-      <div class="list">
-        <div class="pinbar">
-          <span class="pin"><svg class="star" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8"/></svg>코드 리뷰</span>
-          <span class="pin"><svg class="star" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8"/></svg>로고 디자인</span>
-          <span class="pin"><svg class="star" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8"/></svg>3줄 요약</span>
+    </div>
+    <footer class="pp-footer">
+      <button class="pp-new"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="common.newPrompt"></span></button>
+      <span class="pp-count" data-i18n="popup.count" data-param="3"></span>
+    </footer>
+    <template id="shot-pin"><button class="pp-pin"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8"/></svg><span></span></button></template>
+    <template id="shot-card">
+      <div class="pp-card">
+        <div class="pp-card-head">
+          <button class="pp-check" data-i18n-title="popup.select"></button>
+          <button class="pp-fav"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8"/></svg></button>
+          <span class="pp-kind" hidden>🖼</span>
+          <div class="pp-card-title"></div>
+          <span class="pp-vars" data-i18n="common.varsCount"></span>
         </div>
-        <div class="card"><div class="h"><div class="chk"></div><svg class="star" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8"/></svg><div class="ct">코드 리뷰 (한국어)</div><span class="vb">2 vars</span></div><div class="cp">{{언어}}로 다음 코드를 리뷰해줘. 보안·성능·가독성 관점에서...</div><div class="cm"><span class="tag">코딩</span><span class="tag">리뷰</span><div class="acts"><span class="a">복사</span><span class="a pri">삽입</span></div></div></div>
-        <div class="card"><div class="h"><div class="chk"></div><svg class="star" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8"/></svg><span class="kind">🖼</span><div class="ct">로고 디자인 (Midjourney)</div><span class="vb">3 vars</span></div><div class="cp">{{스타일}} 로고, 컨셉은 {{컨셉}}. 메인 컬러 {{메인색}} --ar 1:1 --v 6.1</div><div class="cm"><span class="tag">이미지</span><span class="tag">로고</span><div class="acts"><span class="a">복사</span><span class="a pri">삽입</span></div></div></div>
-        <div class="card"><div class="h"><div class="chk"></div><div class="ct">3줄 요약</div><span class="vb">1 var</span></div><div class="cp">다음 내용을 핵심만 3줄로 요약해줘...</div><div class="cm"><span class="tag">요약</span><div class="acts"><span class="a">복사</span><span class="a pri">삽입</span></div></div></div>
+        <div class="pp-card-preview"></div>
+        <div class="pp-card-meta">
+          <div class="pp-card-actions">
+            <button class="pp-action" data-i18n="common.copy"></button>
+            <button class="pp-action primary" data-i18n="common.insert"></button>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="foot"><div class="new"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>새 프롬프트</div><span class="cnt">12개</span></div>
+    </template>
   </div>
 </div>
 
@@ -302,47 +220,112 @@
   </div>
 </div>
 
-<!-- =========== VARIABLE / OPTIONS MODAL (image prompt) =========== -->
+<!-- =========== VARIABLE MODAL =========== -->
 <div class="frame" data-shot="vars">
-  <div class="modal">
-    <div class="mh"><div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><div style="flex:1"><h3>🖼 로고 디자인 (Midjourney)</h3><div class="sub">3개 변수 채우기</div></div></div>
-    <div class="mb">
-      <div class="recent"><span class="rlbl">최근 사용값</span><span class="rchip">미니멀 · 친환경 커피</span><span class="rchip">레트로 · 게임 스튜디오</span></div>
-      <div class="fl"><div class="lb"><span class="nt">{{스타일}}</span></div>
-        <div class="inp">미니멀</div></div>
-      <div class="fl"><div class="lb"><span class="nt">{{컨셉}}</span></div>
-        <div class="inp">친환경 커피 브랜드</div></div>
-      <div class="fl"><div class="lb"><span class="nt">{{메인색}}</span></div>
-        <div class="colorrow"><div class="swatch" style="background:#7C3AED"></div><div class="inp" style="flex:1;font-family:var(--mono)">#7C3AED</div></div></div>
-      <div class="fl"><div class="lb">파라미터</div>
-        <div class="ptog">
-          <div class="prow"><span class="sw"></span><span class="pname">화면비</span><span class="pval">--ar 1:1</span></div>
-          <div class="prow"><span class="sw"></span><span class="pname">버전</span><span class="pval">--v 6.1</span></div>
-          <div class="prow off"><span class="sw off"></span><span class="pname">Raw 스타일</span><span class="pval">--style raw</span></div>
-        </div></div>
-      <div class="fl"><div class="lb">미리보기</div>
-        <div class="prev"><span class="hl">미니멀</span> 스타일 로고, 컨셉은 <span class="hl">친환경 커피 브랜드</span>. 메인 컬러 <span class="hl">#7C3AED</span> <span style="color:var(--text-accent)">--ar 1:1 --v 6.1</span></div></div>
+  <div class="page">
+    <div class="chrome"><div class="traffic"><i></i><i></i><i></i></div><div class="omni">🔒 chatgpt.com</div></div>
+    <div class="pgbody"><div class="pgmain"><div class="shot-selection"></div></div></div>
+  </div>
+  <div class="sp-root">
+    <div class="sp-backdrop center">
+      <div class="sp-modal">
+        <div class="sp-modal-head">
+          <div class="sp-modal-head-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+          <div style="flex:1">
+            <h3 class="shot-review-title"></h3>
+            <div class="sub" data-i18n="content.varModalSub" data-param="2"></div>
+          </div>
+          <button class="sp-close" data-i18n-label="content.hint.close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="sp-modal-body">
+          <div class="sp-presetbar">
+            <button class="sp-btn ghost">★ <span data-i18n="content.savePreset"></span></button>
+          </div>
+          <div class="sp-recent">
+            <span class="sp-recent-label" data-i18n="hist.recentFills"></span>
+            <button class="sp-recent-chip">TypeScript</button>
+          </div>
+          <div class="sp-field">
+            <label class="sp-label" for="shot-language">
+              <span class="sp-name-tag shot-lang-variable"></span>
+              <span class="shot-label-hint" data-i18n="content.default" data-param="TypeScript"></span>
+            </label>
+            <select class="sp-input" id="shot-language"></select>
+          </div>
+          <div class="sp-field">
+            <label class="sp-label" for="shot-code"><span class="sp-name-tag shot-code-variable"></span></label>
+            <textarea class="sp-textarea" id="shot-code"></textarea>
+          </div>
+          <div class="sp-field">
+            <div class="sp-label" data-i18n="common.preview"></div>
+            <div class="sp-preview"></div>
+          </div>
+        </div>
+        <div class="sp-modal-foot">
+          <div class="sp-actions">
+            <button class="sp-btn ghost" data-i18n="common.cancel"></button>
+            <button class="sp-btn primary"><span data-i18n="common.insert"></span> <span class="sp-kbd">⌘↵</span></button>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="mf"><span style="font-size:11px;color:var(--text-muted)"><span class="kbd">⌘</span><span class="kbd">↵</span> 삽입</span><div class="btns"><span class="btn g">취소</span><span class="btn p">삽입 <span class="kbd" style="border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff">⌘↵</span></span></div></div>
   </div>
 </div>
 
 <!-- =========== SAVE MODAL =========== -->
 <div class="frame" data-shot="save">
   <div class="page">
-    <div class="chrome"><div class="traffic"><i></i><i></i><i></i></div><div class="omni">🔒 twitter.com</div></div>
-    <div class="pgbody"><div class="pgmain"><div style="max-width:620px;margin:0 auto"><div style="font-size:1.05rem;font-weight:var(--w-bold);margin-bottom:10px">프롬프트 엔지니어링 팁 🧵</div><div style="font-size:.85rem;line-height:1.7;color:var(--text-secondary)">코드 리뷰를 요청할 때 관점을 명시하면 훨씬 좋은 답이 나와요...</div></div></div></div>
-    <div class="backdrop"></div>
-    <div class="overlay">
-      <div class="modal">
-        <div class="mh"><div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-2 8 4 5-7-2-7 4 2-9-4-4z"/></svg></div><div style="flex:1"><h3>프롬프트 저장</h3><div class="sub">선택한 텍스트가 본문에 채워졌어요</div></div></div>
-        <div class="mb" style="gap:12px">
-          <div class="fl"><div class="lb">제목</div><div class="inp foc">코드 리뷰 (한국어)</div></div>
-          <div class="fl"><div class="lb">본문</div><div class="ta">{{언어|한국어}}로 다음 코드를 리뷰해줘. 보안, 성능, 가독성 관점에서 개선점을 우선순위와 함께 알려줘. 코드: {{code}}</div></div>
-          <div class="fl"><div class="lb">변수 2개 감지됨</div><div style="display:flex;gap:6px"><span class="nt">{{언어}}</span><span class="nt">{{code}}</span></div></div>
-          <div style="display:flex;gap:12px"><div class="fl" style="flex:1"><div class="lb">폴더</div><div class="inp">코딩 / 리뷰</div></div><div class="fl" style="flex:1"><div class="lb">태그</div><div class="inp">코딩, 리뷰</div></div></div>
+    <div class="chrome"><div class="traffic"><i></i><i></i><i></i></div><div class="omni">🔒 chatgpt.com</div></div>
+    <div class="pgbody"><div class="pgmain"><div class="shot-selection"></div></div></div>
+  </div>
+  <div class="sp-root">
+    <div class="sp-backdrop center">
+      <div class="sp-modal">
+        <div class="sp-modal-head">
+          <div class="sp-modal-head-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-2 8 4 5-7-2-7 4 2-9-4-4z"/></svg></div>
+          <div style="flex:1">
+            <h3 data-i18n="content.savePromptTitle"></h3>
+            <div class="sub" data-i18n="content.savePromptSub"></div>
+          </div>
+          <button class="sp-close" data-i18n-label="content.hint.close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
-        <div class="mf"><span style="font-size:11px;color:var(--text-muted)"><span class="kbd">⌘</span><span class="kbd">↵</span> 저장</span><div class="btns"><span class="btn g">취소</span><span class="btn p">저장</span></div></div>
+        <div class="sp-modal-body">
+          <div class="sp-field">
+            <label class="sp-label" for="shot-save-title" data-i18n="common.title"></label>
+            <input class="sp-input" id="shot-save-title">
+          </div>
+          <div class="sp-field">
+            <label class="sp-label" for="shot-save-body" data-i18n="common.body"></label>
+            <textarea class="sp-textarea" id="shot-save-body"></textarea>
+          </div>
+          <div class="sp-field">
+            <label class="sp-label" for="shot-save-folder" data-i18n="common.folder"></label>
+            <select class="sp-input" id="shot-save-folder"><option data-i18n="common.uncategorized"></option></select>
+          </div>
+          <div class="sp-field">
+            <label class="sp-label" for="shot-save-tags">
+              <span data-i18n="common.tags"></span><span class="shot-label-hint" data-i18n="common.commaSeparated"></span>
+            </label>
+            <input class="sp-input" id="shot-save-tags" data-i18n-placeholder="common.tagsPlaceholder">
+          </div>
+          <div class="sp-field">
+            <label class="sp-label" for="shot-save-memo">
+              <span data-i18n="common.memo"></span><span class="shot-label-hint" data-i18n="common.optional"></span>
+            </label>
+            <input class="sp-input" id="shot-save-memo" data-i18n-placeholder="common.memoPlaceholder">
+          </div>
+          <div class="sp-field">
+            <label class="sp-label" for="shot-save-source" data-i18n="common.source"></label>
+            <input class="sp-input" id="shot-save-source" value="https://chatgpt.com/">
+          </div>
+        </div>
+        <div class="sp-modal-foot">
+          <span class="shot-save-hint"><span class="sp-kbd">⌘</span><span class="sp-kbd">↵</span> <span data-i18n="common.save"></span></span>
+          <div class="sp-actions">
+            <button class="sp-btn ghost" data-i18n="common.cancel"></button>
+            <button class="sp-btn primary"><span data-i18n="common.save"></span></button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -380,221 +363,387 @@
   </div>
 </div>
 
-<!-- =========== IMAGE OPTIONS EDITOR =========== -->
+<!-- =========== IMAGE OPTIONS (inside the prompt editor) =========== -->
 <div class="frame" data-shot="image">
-  <div class="modal" style="width:560px">
-    <div class="mh"><div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></div><div style="flex:1"><h3>로고 디자인</h3><div class="sub">이미지·영상 생성 옵션</div></div></div>
-    <div class="mb" style="gap:12px">
-      <div class="fl"><div class="lb">본문</div><div class="ta" style="min-height:48px">{{스타일}} 스타일의 로고. 컨셉은 {{컨셉}}, 메인 컬러 {{메인색}}.</div></div>
-      <div style="display:flex;align-items:center;gap:10px"><span style="font-size:.75rem;font-weight:var(--w-semi);color:var(--text-secondary)">종류</span>
-        <div class="ioseg"><span class="s">일반</span><span class="s on">🖼 이미지</span><span class="s">🎬 영상</span></div></div>
-      <div class="iosec">
-        <div class="iohd">파라미터</div>
-        <div><div class="iopack" style="margin-bottom:5px">Midjourney</div><div class="iochips"><span class="iochip">+ 화면비</span><span class="iochip">+ 버전</span><span class="iochip">+ 스타일화</span><span class="iochip">+ 카오스</span><span class="iochip">+ Raw 스타일</span><span class="iochip">+ 시드</span></div></div>
-        <div class="prow"><span class="sw"></span><span class="pname">화면비</span><span class="pval">1:1</span><span class="iotok">--ar 1:1</span></div>
-        <div class="prow"><span class="sw"></span><span class="pname">버전</span><span class="pval">6.1</span><span class="iotok">--v 6.1</span></div>
+  <div class="io shot-editor-options">
+    <div class="io-kind">
+      <span class="io-kind-label" data-i18n="opt.kind.label"></span>
+      <div class="io-seg">
+        <button class="io-seg-btn" data-i18n="opt.kind.general"></button>
+        <button class="io-seg-btn active" data-i18n="opt.kind.image"></button>
+        <button class="io-seg-btn" data-i18n="opt.kind.video"></button>
       </div>
-      <div class="iosec"><div class="iohd">네거티브 프롬프트</div><div class="ta" style="min-height:38px">blurry, text, watermark, low quality</div></div>
-      <div class="iosec"><div class="iohd">출력 미리보기</div><div class="ioout">{{스타일}} 스타일의 로고. 컨셉은 {{컨셉}}, 메인 컬러 {{메인색}}. --ar 1:1 --v 6.1
-Negative prompt: blurry, text, watermark, low quality</div></div>
     </div>
-    <div class="mf"><div class="btns"><span class="btn g">취소</span><span class="btn p">저장</span></div></div>
+    <div class="io-section">
+      <div class="io-sec-head">
+        <span class="io-sec-title" data-i18n="opt.refs.title"></span>
+        <button class="io-add">+ <span data-i18n="opt.refs.add"></span></button>
+      </div>
+      <div class="io-ref">
+        <div class="io-thumb"></div>
+        <div class="io-ref-fields">
+          <input class="io-input shot-ref-url" data-i18n-placeholder="opt.refs.urlPlaceholder">
+          <input class="io-input" data-i18n-placeholder="opt.refs.notePlaceholder">
+        </div>
+        <button class="io-del" data-i18n-title="common.delete">×</button>
+      </div>
+    </div>
+    <div class="io-section">
+      <div class="io-sec-head">
+        <span class="io-sec-title" data-i18n="opt.params.title"></span>
+        <div class="io-sec-actions"><button class="io-add">+ <span data-i18n="opt.params.custom"></span></button></div>
+      </div>
+      <div class="io-presets">
+        <div class="io-presets-label" data-i18n="opt.params.fromPreset"></div>
+        <div class="io-pack">
+          <div class="io-pack-name">Midjourney</div>
+          <div class="io-pack-chips"></div>
+        </div>
+      </div>
+      <div class="shot-param-cards"></div>
+      <template id="shot-param">
+        <div class="io-param">
+          <div class="io-param-row">
+            <input type="checkbox" checked data-i18n-title="opt.params.enabled">
+            <input class="io-input io-grow shot-param-label" data-i18n-placeholder="opt.params.labelPlaceholder">
+            <button class="io-del" data-i18n-title="common.delete">×</button>
+          </div>
+          <div class="io-param-row">
+            <select class="io-input io-ctrl">
+              <option data-i18n="opt.params.ctrl.text"></option>
+              <option data-i18n="opt.params.ctrl.number"></option>
+              <option data-i18n="opt.params.ctrl.select" selected></option>
+              <option data-i18n="opt.params.ctrl.toggle"></option>
+            </select>
+            <input class="io-input io-mono io-grow shot-param-token" data-i18n-placeholder="opt.params.tokenPlaceholder">
+          </div>
+          <div class="io-param-row">
+            <input class="io-input io-grow shot-param-options" data-i18n-placeholder="opt.params.optionsPlaceholder">
+          </div>
+          <div class="io-param-row">
+            <span class="io-val-label" data-i18n="opt.params.valueLabel"></span>
+            <select class="io-input io-grow shot-param-value"></select>
+          </div>
+          <code class="io-token-preview"></code>
+        </div>
+      </template>
+    </div>
+    <div class="io-section">
+      <div class="io-sec-head"><span class="io-sec-title" data-i18n="opt.neg.title"></span></div>
+      <textarea class="io-textarea" data-i18n-placeholder="opt.neg.placeholder"></textarea>
+      <div class="io-neg-style">
+        <label class="io-radio"><input type="radio" name="negstyle"> <span data-i18n="opt.neg.styleLabel"></span></label>
+        <label class="io-radio"><input type="radio" name="negstyle" checked> <span data-i18n="opt.neg.styleMj"></span></label>
+      </div>
+    </div>
+    <div class="io-section">
+      <div class="io-sec-head"><span class="io-sec-title" data-i18n="opt.output.title"></span></div>
+      <code class="io-output"></code>
+    </div>
   </div>
 </div>
 
-<!-- =========== HISTORY (versions + compare) =========== -->
+<!-- =========== HISTORY (inline at the bottom of the editor) =========== -->
 <div class="frame" data-shot="history">
-  <div class="modal" style="width:560px">
-    <div class="mh"><div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div style="flex:1"><h3>코드 리뷰 (한국어)</h3><div class="sub">변경 기록 · 버전 비교</div></div></div>
-    <div class="mb" style="gap:12px">
-      <div class="dhwrap">
-        <div class="dhhd"><span class="iohd">변경 기록</span><span class="iopack">버전 3개</span></div>
-        <div class="dhrow sel"><span class="dhck"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div class="dhm"><div class="dht">현재 (편집 중)</div><div class="dhp">{{언어}}로 다음 코드를 보안·성능·가독성 관점에서 리뷰...</div></div></div>
-        <div class="dhrow sel"><span class="dhck"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div class="dhm"><div class="dht">2시간 전</div><div class="dhp">{{언어}}로 코드를 리뷰해줘. 개선점을 알려줘.</div></div><span class="dhre">되돌리기</span></div>
-        <div class="dhrow"><span class="dhck"></span><div class="dhm"><div class="dht">어제</div><div class="dhp">코드 리뷰해줘: {{code}}</div></div><span class="dhre">되돌리기</span></div>
-      </div>
-      <div class="dhcmp">
-        <div class="dhcol"><div class="dhch">현재 (편집 중)</div><div class="dhcb">{{언어}}로 다음 코드를 보안·성능·가독성 관점에서 우선순위와 함께 리뷰해줘.</div></div>
-        <div class="dhcol"><div class="dhch">2시간 전</div><div class="dhcb">{{언어}}로 코드를 리뷰해줘. 개선점을 알려줘.</div></div>
+  <div class="io shot-editor-options">
+    <div class="io-kind">
+      <span class="io-kind-label" data-i18n="opt.kind.label"></span>
+      <div class="io-seg">
+        <button class="io-seg-btn active" data-i18n="opt.kind.general"></button>
+        <button class="io-seg-btn" data-i18n="opt.kind.image"></button>
+        <button class="io-seg-btn" data-i18n="opt.kind.video"></button>
       </div>
     </div>
-    <div class="mf"><div class="btns"><span class="btn g">닫기</span><span class="btn p">저장</span></div></div>
+  </div>
+  <div class="dh">
+    <div class="dh-head">
+      <span class="dh-title" data-i18n="hist.title"></span>
+      <span class="dh-count" data-i18n="hist.versions" data-param="2"></span>
+    </div>
+    <div class="dh-list">
+      <div class="dh-row sel">
+        <label class="dh-pick"><input type="checkbox" checked></label>
+        <div class="dh-row-main">
+          <div class="dh-row-time" data-i18n="hist.current"></div>
+          <div class="dh-row-prev"></div>
+        </div>
+      </div>
+      <div class="dh-row sel">
+        <label class="dh-pick"><input type="checkbox" checked></label>
+        <div class="dh-row-main">
+          <div class="dh-row-time" data-i18n="hist.hour" data-param="1"></div>
+          <div class="dh-row-prev"></div>
+        </div>
+        <button class="dh-restore" data-i18n="hist.restore"></button>
+      </div>
+      <div class="dh-row">
+        <label class="dh-pick"><input type="checkbox"></label>
+        <div class="dh-row-main">
+          <div class="dh-row-time" data-i18n="hist.hour" data-param="2"></div>
+          <div class="dh-row-prev"></div>
+        </div>
+        <button class="dh-restore" data-i18n="hist.restore"></button>
+      </div>
+    </div>
+    <div class="dh-compare">
+      <div class="dh-col">
+        <div class="dh-col-head" data-i18n="hist.current"></div>
+        <code class="dh-col-body"></code>
+      </div>
+      <div class="dh-col">
+        <div class="dh-col-head" data-i18n="hist.hour" data-param="1"></div>
+        <code class="dh-col-body"></code>
+      </div>
+    </div>
   </div>
 </div>
+
+<template id="shot-editor">
+  <div class="shot-editor">
+    <header class="op-header">
+      <div class="op-header-inner">
+        <div class="op-mark"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-2 8 4 5-7-2-7 4 2-9-4-4z"/></svg></div>
+        <div><div class="op-name">SnapPrompt</div><div class="op-sub" data-i18n="opt.headerSub"></div></div>
+      </div>
+    </header>
+    <div class="op-layout">
+      <nav class="op-nav">
+        <button class="op-tab" data-i18n="opt.nav.general"></button>
+        <button class="op-tab" data-i18n="opt.nav.stats"></button>
+        <button class="op-tab" data-i18n="opt.nav.history"></button>
+        <button class="op-tab active" data-i18n="opt.nav.prompts"></button>
+        <button class="op-tab" data-i18n="opt.nav.folders"></button>
+        <button class="op-tab" data-i18n="opt.nav.tags"></button>
+        <button class="op-tab" data-i18n="opt.nav.backup"></button>
+        <button class="op-tab" data-i18n="opt.nav.shortcuts"></button>
+        <div class="op-nav-sep"></div>
+        <button class="op-tab" data-i18n="opt.nav.data"></button>
+        <button class="op-tab" data-i18n="opt.nav.about"></button>
+      </nav>
+      <main>
+        <div class="shot-editor-head">
+          <button class="op-btn secondary sm">← <span data-i18n="common.back"></span></button>
+          <h2 class="op-panel-title" data-i18n="opt.prompts.edit"></h2>
+        </div>
+        <div class="op-card shot-edit-form">
+          <label class="op-setting-label">
+            <span data-i18n="common.title"></span>
+            <input class="op-input shot-editor-title">
+          </label>
+          <label class="op-setting-label">
+            <span data-i18n="common.body"></span>
+            <textarea class="shot-editor-body"></textarea>
+          </label>
+          <div class="shot-editor-fields">
+            <label class="op-setting-label">
+              <span data-i18n="common.folder"></span>
+              <select class="op-select"><option data-i18n="common.uncategorized"></option></select>
+            </label>
+            <label class="op-setting-label">
+              <span data-i18n="common.tags"></span>
+              <input class="op-input shot-editor-tags">
+            </label>
+            <label class="op-setting-label">
+              <span data-i18n="common.memo"></span>
+              <input class="op-input" data-i18n-placeholder="common.memoPlaceholder">
+            </label>
+          </div>
+          <div class="shot-editor-actions">
+            <button class="op-btn danger sm" data-i18n="common.delete"></button>
+            <button class="op-btn secondary" data-i18n="common.cancel"></button>
+            <button class="op-btn primary" data-i18n="common.save"></button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</template>
 
 <!-- =========== ONBOARDING =========== -->
 <div class="frame" data-shot="onboarding">
   <div class="ob">
     <div class="ob-hero">
       <div class="ob-bd"><div class="ob-mk"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-2 8 4 5-7-2-7 4 2-9-4-4z"/></svg></div><div class="ob-nm">SnapPrompt</div></div>
-      <div class="ob-ct"><h2>환영해요 👋</h2><p>좋은 프롬프트를 발견하면 스냅, 필요할 때 한 번에 꺼내 쓰세요. 시작하기 전에 잠깐만 둘러봐요.</p>
-        <div class="dots"><div class="dot on"><span class="n">1</span><span class="l">단축키</span></div><div class="dot"><span class="n">2</span><span class="l">샘플</span></div><div class="dot"><span class="n">3</span><span class="l">기능</span></div><div class="dot"><span class="n">4</span><span class="l">테마</span></div></div></div>
+      <div class="ob-ct"><h2 data-i18n="ob.hero1.title"></h2><p data-i18n="ob.hero1.desc"></p>
+        <div class="dots"><div class="dot on"><span class="n">1</span><span class="l" data-i18n="ob.dot.shortcut"></span></div><div class="dot"><span class="n">2</span><span class="l" data-i18n="ob.dot.samples"></span></div><div class="dot"><span class="n">3</span><span class="l" data-i18n="ob.dot.features"></span></div><div class="dot"><span class="n">4</span><span class="l" data-i18n="ob.dot.theme"></span></div></div></div>
     </div>
     <div class="ob-body">
       <div class="prog"><i></i></div>
-      <div class="kick">STEP 1 / 4</div><h3>단축키 확인</h3><p>현재 피커 단축키는 아래에서 확인할 수 있어요. Chrome 단축키 설정에서 지정하거나 변경할 수 있어요.</p>
+      <div class="kick">STEP 1 / 4</div><h3 data-i18n="ob.step1.title"></h3><p data-i18n="ob.step1.desc"></p>
       <div style="flex:1">
         <div class="kbdd"><kbd class="ob-key">⌥⇧U</kbd></div>
-        <span class="btn g">chrome://extensions/shortcuts 열기</span>
+        <span class="btn g" data-i18n="ob.openShortcuts"></span>
       </div>
-      <div class="obfoot"><span style="color:var(--text-muted);font-size:.8125rem">건너뛰기</span><span class="btn p">다음</span></div>
+      <div class="obfoot"><span style="color:var(--text-muted);font-size:.8125rem" data-i18n="ob.skip"></span><span class="btn p" data-i18n="ob.next"></span></div>
     </div>
   </div>
 </div>
 
+<script src="shots-data.js"></script>
 <script>
-  // English strings for the 5 store frames (popup·picker·vars·image·history).
-  // Keyed by the exact (trimmed) Korean text node → swapped when ?lang=en.
-  const EN = {
-    // popup
-    "프롬프트 검색...": "Search prompts...",
-    "전체 폴더": "All folders",
-    "즐겨찾기": "Favorites",
-    "최근 사용 ▾": "Recent ▾",
-    "전체": "All",
-    "코딩": "Coding",
-    "리뷰": "Review",
-    "영어": "English",
-    "분류 없음": "Uncategorized",
-    "코드 리뷰": "Code review",
-    "로고 디자인": "Logo design",
-    "3줄 요약": "3-line summary",
-    "코드 리뷰 (한국어)": "Code review",
-    "{{언어}}로 다음 코드를 리뷰해줘. 보안·성능·가독성 관점에서...": "Review this {{language}} code — security, performance, readability...",
-    "복사": "Copy",
-    "삽입": "Insert",
-    "로고 디자인 (Midjourney)": "Logo design (Midjourney)",
-    "{{스타일}} 로고, 컨셉은 {{컨셉}}. 메인 컬러 {{메인색}} --ar 1:1 --v 6.1": "{{style}} logo, concept {{concept}}. Main color {{color}} --ar 1:1 --v 6.1",
-    "이미지": "Image",
-    "로고": "Logo",
-    "다음 내용을 핵심만 3줄로 요약해줘...": "Summarize this into 3 key lines...",
-    "요약": "Summary",
-    "새 프롬프트": "New prompt",
-    "12개": "12",
-    // picker
-    "무엇을 도와드릴까요?": "How can I help?",
-    "메시지를 입력하세요…": "Send a message…",
-    "프롬프트 검색하거나 ↑↓로 탐색...": "Search prompts or navigate with ↑↓...",
-    "자주 사용 · 최근 사용": "Frequent · Recent",
-    "{{언어}}로 다음 코드를 리뷰해줘. 보안·성능·가독성...": "Review this {{language}} code — security, performance, readability...",
-    "{{스타일}} 로고, 컨셉은 {{컨셉}} --ar 1:1 --v 6.1...": "{{style}} logo, concept {{concept}} --ar 1:1 --v 6.1...",
-    "탐색": "Navigate",
-    "닫기": "Close",
-    // vars
-    "🖼 로고 디자인 (Midjourney)": "🖼 Logo design (Midjourney)",
-    "3개 변수 채우기": "Fill 3 variables",
-    "최근 사용값": "Recent values",
-    "미니멀 · 친환경 커피": "Minimal · Eco coffee",
-    "레트로 · 게임 스튜디오": "Retro · Game studio",
-    "{{스타일}}": "{{style}}",
-    "미니멀": "Minimal",
-    "{{컨셉}}": "{{concept}}",
-    "친환경 커피 브랜드": "Eco coffee brand",
-    "{{메인색}}": "{{color}}",
-    "파라미터": "Parameters",
-    "화면비": "Aspect ratio",
-    "버전": "Version",
-    "Raw 스타일": "Raw style",
-    "미리보기": "Preview",
-    "스타일 로고, 컨셉은": "style logo, concept",
-    ". 메인 컬러": ". Main color",
-    "취소": "Cancel",
-    // image
-    "이미지·영상 생성 옵션": "Image & video options",
-    "본문": "Body",
-    "{{스타일}} 스타일의 로고. 컨셉은 {{컨셉}}, 메인 컬러 {{메인색}}.": "A {{style}} logo. Concept {{concept}}, main color {{color}}.",
-    "종류": "Kind",
-    "일반": "General",
-    "🖼 이미지": "🖼 Image",
-    "🎬 영상": "🎬 Video",
-    "+ 화면비": "+ Aspect ratio",
-    "+ 버전": "+ Version",
-    "+ 스타일화": "+ Stylize",
-    "+ 카오스": "+ Chaos",
-    "+ Raw 스타일": "+ Raw style",
-    "+ 시드": "+ Seed",
-    "네거티브 프롬프트": "Negative prompt",
-    "출력 미리보기": "Output preview",
-    "{{스타일}} 스타일의 로고. 컨셉은 {{컨셉}}, 메인 컬러 {{메인색}}. --ar 1:1 --v 6.1\nNegative prompt: blurry, text, watermark, low quality": "A {{style}} logo. Concept {{concept}}, main color {{color}}. --ar 1:1 --v 6.1\nNegative prompt: blurry, text, watermark, low quality",
-    "저장": "Save",
-    // history
-    "변경 기록 · 버전 비교": "History · compare versions",
-    "변경 기록": "History",
-    "버전 3개": "3 versions",
-    "현재 (편집 중)": "Current (editing)",
-    "{{언어}}로 다음 코드를 보안·성능·가독성 관점에서 리뷰...": "Review this {{language}} code for security, performance, readability...",
-    "2시간 전": "2h ago",
-    "{{언어}}로 코드를 리뷰해줘. 개선점을 알려줘.": "Review this {{language}} code and suggest improvements.",
-    "되돌리기": "Restore",
-    "어제": "Yesterday",
-    "코드 리뷰해줘: {{code}}": "Review this code: {{code}}",
-    "{{언어}}로 다음 코드를 보안·성능·가독성 관점에서 우선순위와 함께 리뷰해줘.": "Review this {{language}} code for security, performance, and readability, with priorities.",
-  };
+  const lang = Object.hasOwn(shotData, params.get('lang')) ? params.get('lang') : 'ko';
+  const theme = params.get('theme') === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  const frame = Array.from(document.querySelectorAll('.frame')).find((el) => el.dataset.shot === shot);
+  if (frame) frame.classList.add('active');
 
-  const JA = {
-    '프롬프트 검색...': 'プロンプトを検索...', '전체 폴더': '全フォルダ', '즐겨찾기': 'お気に入り', '최근 사용 ▾': '最近使った順 ▾',
-    '전체': 'すべて', '코딩': 'コーディング', '리뷰': 'レビュー', '영어': '英語', '분류 없음': '未分類',
-    '코드 리뷰': 'コードレビュー', '로고 디자인': 'ロゴデザイン', '3줄 요약': '3行要約', '코드 리뷰 (한국어)': 'コードレビュー',
-    '{{언어}}로 다음 코드를 리뷰해줘. 보안·성능·가독성 관점에서...': '{{言語}} でコードをレビューして。セキュリティ・パフォーマンス・可読性の観点で...',
-    '복사': 'コピー', '삽입': '挿入', '로고 디자인 (Midjourney)': 'ロゴデザイン (Midjourney)',
-    '{{스타일}} 로고, 컨셉은 {{컨셉}}. 메인 컬러 {{메인색}} --ar 1:1 --v 6.1': '{{スタイル}} ロゴ、コンセプトは {{コンセプト}}。メインカラー {{メインカラー}} --ar 1:1 --v 6.1',
-    '이미지': '画像', '로고': 'ロゴ', '다음 내용을 핵심만 3줄로 요약해줘...': '次の内容を要点だけ3行で要約して...', '요약': '要約',
-    '새 프롬프트': '新規プロンプト', '12개': '12件',
-    '무엇을 도와드릴까요?': '何かお手伝いできますか？', '메시지를 입력하세요…': 'メッセージを入力してください…',
-    '프롬프트 검색하거나 ↑↓로 탐색...': 'プロンプトを検索、↑↓で移動...', '자주 사용 · 최근 사용': 'よく使う · 最近',
-    '{{언어}}로 다음 코드를 리뷰해줘. 보안·성능·가독성...': '{{言語}} でコードをレビューして。セキュリティ・パフォーマンス・可読性...',
-    '{{스타일}} 로고, 컨셉은 {{컨셉}} --ar 1:1 --v 6.1...': '{{スタイル}} ロゴ、コンセプトは {{コンセプト}} --ar 1:1 --v 6.1...',
-    '탐색': '移動', '닫기': '閉じる',
-    '🖼 로고 디자인 (Midjourney)': '🖼 ロゴデザイン (Midjourney)', '3개 변수 채우기': '変数3個を入力', '최근 사용값': '最近使った値',
-    '미니멀 · 친환경 커피': 'ミニマル · エコなコーヒー', '레트로 · 게임 스튜디오': 'レトロ · ゲームスタジオ',
-    '{{스타일}}': '{{スタイル}}', '미니멀': 'ミニマル', '{{컨셉}}': '{{コンセプト}}', '친환경 커피 브랜드': 'エコなコーヒーブランド',
-    '{{메인색}}': '{{メインカラー}}', '파라미터': 'パラメータ', '화면비': 'アスペクト比', '버전': 'バージョン', 'Raw 스타일': 'Rawスタイル',
-    '미리보기': 'プレビュー', '스타일 로고, 컨셉은': 'スタイルのロゴ、コンセプトは', '. 메인 컬러': '。メインカラー', '취소': 'キャンセル',
-    '이미지·영상 생성 옵션': '画像・動画生成オプション', '본문': '本文',
-    '{{스타일}} 스타일의 로고. 컨셉은 {{컨셉}}, 메인 컬러 {{메인색}}.': '{{スタイル}} スタイルのロゴ。コンセプトは {{コンセプト}}、メインカラー {{メインカラー}}。',
-    '종류': '種類', '일반': '一般', '🖼 이미지': '🖼 画像', '🎬 영상': '🎬 動画',
-    '+ 화면비': '+ アスペクト比', '+ 버전': '+ バージョン', '+ 스타일화': '+ スタイライズ', '+ 카오스': '+ カオス', '+ Raw 스타일': '+ Rawスタイル', '+ 시드': '+ シード',
-    '네거티브 프롬프트': 'ネガティブプロンプト', '출력 미리보기': '出力プレビュー',
-    '{{스타일}} 스타일의 로고. 컨셉은 {{컨셉}}, 메인 컬러 {{메인색}}. --ar 1:1 --v 6.1\nNegative prompt: blurry, text, watermark, low quality': '{{スタイル}} スタイルのロゴ。コンセプトは {{コンセプト}}、メインカラー {{メインカラー}}。 --ar 1:1 --v 6.1\nNegative prompt: blurry, text, watermark, low quality',
-    '저장': '保存',
-    '변경 기록 · 버전 비교': '変更履歴 · バージョン比較', '변경 기록': '変更履歴', '버전 3개': 'バージョン3個', '현재 (편집 중)': '現在（編集中）',
-    '{{언어}}로 다음 코드를 보안·성능·가독성 관점에서 리뷰...': '{{言語}} でコードをセキュリティ・パフォーマンス・可読性の観点でレビュー...',
-    '2시간 전': '2時間前', '{{언어}}로 코드를 리뷰해줘. 개선점을 알려줘.': '{{言語}} でコードをレビューして。改善点を教えて。',
-    '되돌리기': '元に戻す', '어제': '昨日', '코드 리뷰해줘: {{code}}': 'コードをレビューして: {{code}}',
-    '{{언어}}로 다음 코드를 보안·성능·가독성 관점에서 우선순위와 함께 리뷰해줘.': '{{言語}} でコードをセキュリティ・パフォーマンス・可読性の観点で優先度を付けてレビューして。',
-  };
+  if (frame && frame.querySelector('[data-i18n]')) {
+    document.documentElement.lang = lang;
+    const data = shotData[lang];
+    const find = (selector) => frame.querySelector(selector);
+    const template = (id) => document.getElementById(id).content.firstElementChild.cloneNode(true);
+    const selectOptions = (select, options, selected) => {
+      select.replaceChildren(...options.map((option) => new Option(option, option, false, option === selected)));
+    };
 
-  const ZH = {
-    '프롬프트 검색...': '搜索提示词...', '전체 폴더': '全部文件夹', '즐겨찾기': '收藏', '최근 사용 ▾': '最近使用 ▾',
-    '전체': '全部', '코딩': '编程', '리뷰': '评审', '영어': '英语', '분류 없음': '未分类',
-    '코드 리뷰': '代码评审', '로고 디자인': 'Logo 设计', '3줄 요약': '三行总结', '코드 리뷰 (한국어)': '代码评审',
-    '{{언어}}로 다음 코드를 리뷰해줘. 보안·성능·가독성 관점에서...': '用 {{语言}} 评审下面的代码。从 安全·性能·可读性 角度...',
-    '복사': '复制', '삽입': '插入', '로고 디자인 (Midjourney)': 'Logo 设计 (Midjourney)',
-    '{{스타일}} 로고, 컨셉은 {{컨셉}}. 메인 컬러 {{메인색}} --ar 1:1 --v 6.1': '{{风格}} logo，概念是 {{概念}}。主色 {{主色}} --ar 1:1 --v 6.1',
-    '이미지': '图像', '로고': 'Logo', '다음 내용을 핵심만 3줄로 요약해줘...': '把下面内容用三行要点总结...', '요약': '总结',
-    '새 프롬프트': '新建提示词', '12개': '12 个',
-    '무엇을 도와드릴까요?': '有什么可以帮你？', '메시지를 입력하세요…': '输入消息…',
-    '프롬프트 검색하거나 ↑↓로 탐색...': '搜索提示词，或用 ↑↓ 浏览...', '자주 사용 · 최근 사용': '常用 · 最近',
-    '{{언어}}로 다음 코드를 리뷰해줘. 보안·성능·가독성...': '用 {{语言}} 评审下面的代码。安全·性能·可读性...',
-    '{{스타일}} 로고, 컨셉은 {{컨셉}} --ar 1:1 --v 6.1...': '{{风格}} logo，概念是 {{概念}} --ar 1:1 --v 6.1...',
-    '탐색': '浏览', '닫기': '关闭',
-    '🖼 로고 디자인 (Midjourney)': '🖼 Logo 设计 (Midjourney)', '3개 변수 채우기': '填写 3 个变量', '최근 사용값': '最近使用的值',
-    '미니멀 · 친환경 커피': '极简 · 环保咖啡', '레트로 · 게임 스튜디오': '复古 · 游戏工作室',
-    '{{스타일}}': '{{风格}}', '미니멀': '极简', '{{컨셉}}': '{{概念}}', '친환경 커피 브랜드': '环保咖啡品牌',
-    '{{메인색}}': '{{主色}}', '파라미터': '参数', '화면비': '画面比例', '버전': '版本', 'Raw 스타일': 'Raw 风格',
-    '미리보기': '预览', '스타일 로고, 컨셉은': '风格 logo，概念是', '. 메인 컬러': '。主色', '취소': '取消',
-    '이미지·영상 생성 옵션': '图像·视频生成选项', '본문': '正文',
-    '{{스타일}} 스타일의 로고. 컨셉은 {{컨셉}}, 메인 컬러 {{메인색}}.': '{{风格}} 风格的 logo。概念是 {{概念}}，主色 {{主色}}。',
-    '종류': '类型', '일반': '一般', '🖼 이미지': '🖼 图像', '🎬 영상': '🎬 视频',
-    '+ 화면비': '+ 画面比例', '+ 버전': '+ 版本', '+ 스타일화': '+ 风格化', '+ 카오스': '+ 混乱度', '+ Raw 스타일': '+ Raw 风格', '+ 시드': '+ 种子',
-    '네거티브 프롬프트': '负面提示词', '출력 미리보기': '输出预览',
-    '{{스타일}} 스타일의 로고. 컨셉은 {{컨셉}}, 메인 컬러 {{메인색}}. --ar 1:1 --v 6.1\nNegative prompt: blurry, text, watermark, low quality': '{{风格}} 风格的 logo。概念是 {{概念}}，主色 {{主色}}。 --ar 1:1 --v 6.1\nNegative prompt: blurry, text, watermark, low quality',
-    '저장': '保存',
-    '변경 기록 · 버전 비교': '修改历史 · 版本比较', '변경 기록': '修改历史', '버전 3개': '3 个版本', '현재 (편집 중)': '当前（编辑中）',
-    '{{언어}}로 다음 코드를 보안·성능·가독성 관점에서 리뷰...': '用 {{语言}} 从 安全·性能·可读性 角度评审下面的代码...',
-    '2시간 전': '2 小时前', '{{언어}}로 코드를 리뷰해줘. 개선점을 알려줘.': '用 {{语言}} 评审代码，给出改进点。',
-    '되돌리기': '恢复', '어제': '昨天', '코드 리뷰해줘: {{code}}': '评审这段代码: {{code}}',
-    '{{언어}}로 다음 코드를 보안·성능·가독성 관점에서 우선순위와 함께 리뷰해줘.': '用 {{语言}} 从 安全·性能·可读性 角度并按优先级评审下面的代码。',
+    if (shot === 'popup') {
+      const pins = find('.pp-pinbar');
+      data.cards.forEach(({ title, line, count, tags }, i) => {
+        if (i < 2) {
+          const pin = template('shot-pin');
+          pin.querySelector('span').textContent = title;
+          pins.append(pin);
+        }
+        const card = template('shot-card');
+        card.querySelector('.pp-fav').classList.toggle('off', i === 2);
+        card.querySelector('.pp-kind').hidden = i !== 1;
+        card.querySelector('.pp-card-title').textContent = title;
+        card.querySelector('.pp-card-preview').textContent = line;
+        card.querySelector('.pp-vars').dataset.param = count;
+        const actions = card.querySelector('.pp-card-actions');
+        for (const tag of tags) {
+          const chip = document.createElement('span');
+          chip.className = 'pp-tag';
+          chip.textContent = tag;
+          actions.before(chip);
+        }
+        pins.parentNode.append(card);
+      });
+    }
+
+    if (shot === 'image' || shot === 'history') {
+      const editor = template('shot-editor');
+      const form = editor.querySelector('.shot-edit-form');
+      form.querySelector('.shot-editor-fields').before(find('.shot-editor-options'));
+      const history = find('.dh');
+      if (history) form.querySelector('.shot-editor-actions').before(history);
+      frame.append(editor);
+      const sample = data.cards[shot === 'image' ? 1 : 0];
+      find('.shot-editor-title').value = sample.title;
+      find('.shot-editor-body').value = shot === 'image' ? data.image.body : data.reviewBody;
+      find('.shot-editor-tags').value = sample.tags.join(', ');
+    }
+
+    if (shot === 'image') {
+      const img = data.image;
+      find('.shot-ref-url').value = img.reference;
+      const chips = find('.io-pack-chips');
+      for (const label of img.presets) {
+        const chip = document.createElement('button');
+        chip.className = 'io-chip';
+        chip.textContent = '+ ' + label;
+        chips.append(chip);
+      }
+      const cards = find('.shot-param-cards');
+      for (const param of img.params) {
+        const card = template('shot-param');
+        card.querySelector('.shot-param-label').value = param.label;
+        card.querySelector('.shot-param-token').value = param.token;
+        card.querySelector('.shot-param-options').value = param.options.join(', ');
+        selectOptions(card.querySelector('.shot-param-value'), param.options, param.value);
+        card.querySelector('.io-token-preview').textContent = param.preview;
+        cards.append(card);
+      }
+      find('.io-textarea').value = img.negative;
+      find('.io-output').textContent = img.output;
+    }
+
+    if (shot === 'history') {
+      frame.querySelectorAll('.dh-row-prev').forEach((el, i) => { el.textContent = data.history[i].line; });
+      frame.querySelectorAll('.dh-col-body').forEach((el, i) => { el.textContent = data.history[i].output; });
+    }
+
+    if (shot === 'vars' || shot === 'save') find('.shot-selection').textContent = data.selection;
+    if (shot === 'vars') {
+      const { language, code, preview } = data.vars;
+      find('.shot-review-title').textContent = data.cards[0].title;
+      find('.shot-lang-variable').textContent = '{{' + language.name + '}}';
+      find('.shot-code-variable').textContent = '{{' + code.name + '}}';
+      selectOptions(find('#shot-language'), language.options, 'TypeScript');
+      const [before, after] = preview.split('TypeScript');
+      const filled = document.createElement('span');
+      filled.className = 'filled';
+      filled.textContent = 'TypeScript';
+      find('.sp-preview').append(before, filled, after);
+    }
+    if (shot === 'save') {
+      find('#shot-save-title').value = data.cards[2].title;
+      find('#shot-save-body').value = data.selection;
+    }
+
+    for (const [selector, attribute] of [
+      ['data-i18n', null], ['data-i18n-placeholder', 'placeholder'],
+      ['data-i18n-title', 'title'], ['data-i18n-label', 'aria-label'],
+    ]) {
+      frame.querySelectorAll('[' + selector + ']').forEach((el) => {
+        const value = data.copy[el.getAttribute(selector)].replace('{0}', el.dataset.param ?? '');
+        if (attribute) el.setAttribute(attribute, value);
+        else el.textContent = value;
+      });
+    }
+  }
+</script>
+<script>
+  // Preserve the existing picker and options previews.
+  const legacyCopy = {
+    "en": {
+      "3줄 요약": "3-line summary",
+      "코드 리뷰 (한국어)": "Code review",
+      "삽입": "Insert",
+      "로고 디자인 (Midjourney)": "Logo design (Midjourney)",
+      "다음 내용을 핵심만 3줄로 요약해줘...": "Summarize this into 3 key lines...",
+      "무엇을 도와드릴까요?": "How can I help?",
+      "메시지를 입력하세요…": "Send a message…",
+      "프롬프트 검색하거나 ↑↓로 탐색...": "Search prompts or navigate with ↑↓...",
+      "자주 사용 · 최근 사용": "Frequent · Recent",
+      "{{언어}}로 다음 코드를 리뷰해줘. 보안·성능·가독성...": "Review this {{language}} code — security, performance, readability...",
+      "{{스타일}} 로고, 컨셉은 {{컨셉}} --ar 1:1 --v 6.1...": "{{style}} logo, concept {{concept}} --ar 1:1 --v 6.1...",
+      "탐색": "Navigate",
+      "닫기": "Close",
+      "일반": "General"
+    },
+    "ja": {
+      "3줄 요약": "3行要約",
+      "코드 리뷰 (한국어)": "コードレビュー",
+      "삽입": "挿入",
+      "로고 디자인 (Midjourney)": "ロゴデザイン (Midjourney)",
+      "다음 내용을 핵심만 3줄로 요약해줘...": "次の内容を要点だけ3行で要約して...",
+      "무엇을 도와드릴까요?": "何かお手伝いできますか？",
+      "메시지를 입력하세요…": "メッセージを入力してください…",
+      "프롬프트 검색하거나 ↑↓로 탐색...": "プロンプトを検索、↑↓で移動...",
+      "자주 사용 · 최근 사용": "よく使う · 最近",
+      "{{언어}}로 다음 코드를 리뷰해줘. 보안·성능·가독성...": "{{言語}} でコードをレビューして。セキュリティ・パフォーマンス・可読性...",
+      "{{스타일}} 로고, 컨셉은 {{컨셉}} --ar 1:1 --v 6.1...": "{{スタイル}} ロゴ、コンセプトは {{コンセプト}} --ar 1:1 --v 6.1...",
+      "탐색": "移動",
+      "닫기": "閉じる",
+      "일반": "一般"
+    },
+    "zh": {
+      "3줄 요약": "三行总结",
+      "코드 리뷰 (한국어)": "代码评审",
+      "삽입": "插入",
+      "로고 디자인 (Midjourney)": "Logo 设计 (Midjourney)",
+      "다음 내용을 핵심만 3줄로 요약해줘...": "把下面内容用三行要点总结...",
+      "무엇을 도와드릴까요?": "有什么可以帮你？",
+      "메시지를 입력하세요…": "输入消息…",
+      "프롬프트 검색하거나 ↑↓로 탐색...": "搜索提示词，或用 ↑↓ 浏览...",
+      "자주 사용 · 최근 사용": "常用 · 最近",
+      "{{언어}}로 다음 코드를 리뷰해줘. 보안·성능·가독성...": "用 {{语言}} 评审下面的代码。安全·性能·可读性...",
+      "{{스타일}} 로고, 컨셉은 {{컨셉}} --ar 1:1 --v 6.1...": "{{风格}} logo，概念是 {{概念}} --ar 1:1 --v 6.1...",
+      "탐색": "浏览",
+      "닫기": "关闭",
+      "일반": "一般"
+    }
   };
 
   function translate(root, dict) {
@@ -609,14 +758,9 @@ Negative prompt: blurry, text, watermark, low quality</div></div>
     }
   }
 
-  const params = new URLSearchParams(location.search);
-  const shot = (location.hash.replace('#', '') || params.get('shot') || 'popup');
-  document.documentElement.dataset.theme = params.get('theme') || 'light';
-  const el = document.querySelector(`.frame[data-shot="${shot}"]`);
-  if (el) {
-    el.classList.add('active');
-    const dict = { en: EN, ja: JA, zh: ZH }[params.get('lang') || 'ko'];
-    if (dict) translate(el, dict);
+  if (frame && (shot === 'picker' || shot === 'options')) {
+    const dict = legacyCopy[lang];
+    if (dict) translate(frame, dict);
   }
 </script>
 </body>

@@ -1,0 +1,102 @@
+@import url("../src/shared/tokens.css");
+@import url("../src/popup/popup.css");
+@import url("../src/options/options.css");
+@import url("../src/content/overlay.css");
+@import url("../src/components/prompt-options.css");
+
+body { width: 100%; height: 100%; background-color: var(--bg-base); background-image: var(--grad-mesh); }
+[data-theme="dark"] { color-scheme: dark; }
+[data-shot="popup"] .pp {
+  width: min(600px, 100%);
+  height: 600px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-3xl);
+  background: var(--bg-base);
+  font-size: var(--text-sm);
+  overflow: hidden;
+}
+.pp-pin svg, .pp-fav svg { fill: currentColor; }
+.pp-fav.off svg { fill: none; stroke: currentColor; stroke-width: 2; }
+.pp-body { scrollbar-width: none; }
+.pp-card { margin-top: 9px; padding-block: 9px; }
+.pp-card:last-child { margin-bottom: 8px; }
+
+.sp-modal { animation: none; }
+.shot-selection { font: 14px var(--font-sans); white-space: pre-line; }
+.shot-label-hint { font-weight: 400; color: var(--text-muted); }
+.shot-save-hint { font-size: 11px; color: var(--text-muted); }
+[data-theme="dark"] .sp-backdrop { background: rgba(0,0,0,.6); }
+
+.shot-editor {
+  width: min(1080px, 100%);
+  font-size: var(--text-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-2xl);
+  background-color: var(--bg-base);
+  background-image: var(--grad-mesh);
+  overflow: hidden;
+}
+.shot-editor .op-header-inner { padding: 12px 20px; }
+.shot-editor .op-layout {
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 20px;
+}
+.shot-editor .op-tab::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.shot-editor-head, .shot-editor-actions { display: flex; align-items: center; gap: 8px; }
+.shot-editor-head { margin-bottom: 10px; }
+.shot-editor-head .op-panel-title { margin: 0; font-size: var(--text-xl); }
+.shot-edit-form { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.shot-edit-form .op-input, .shot-edit-form .op-select { display: block; width: 100%; margin-top: 4px; height: 30px; min-width: 0; }
+.shot-editor-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.shot-editor-body {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  margin-top: 4px;
+  padding: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font: 12.5px/1.55 var(--font-mono);
+  resize: vertical;
+}
+.shot-editor-actions .danger { margin-right: auto; }
+
+[data-shot="image"] .shot-edit-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 8px;
+  padding: 10px;
+}
+[data-shot="image"] .shot-edit-form > :nth-child(n+3) { grid-column: 1 / -1; }
+[data-shot="image"] .shot-editor-body { min-height: 58px; field-sizing: content; }
+[data-shot="image"] .io { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+[data-shot="image"] .io-kind, [data-shot="image"] .io-section:nth-child(-n+3) { grid-column: 1 / -1; }
+[data-shot="image"] .io-section { padding: 8px; gap: 6px; }
+[data-shot="image"] .io-ref-fields { gap: 4px; }
+[data-shot="image"] .io-input { height: 25px; }
+[data-shot="image"] .io-textarea { min-height: 36px; resize: none; }
+[data-shot="image"] .io-presets { display: grid; grid-template-columns: auto 1fr; padding: 6px; gap: 4px 8px; }
+[data-shot="image"] .io-pack { display: contents; }
+[data-shot="image"] .io-pack-name { margin: 0; }
+[data-shot="image"] .io-pack-chips { grid-column: 1 / -1; }
+[data-shot="image"] .io-chip { padding-inline: 6px; }
+[data-shot="image"] .io-param { padding: 6px; gap: 4px; }
+.shot-param-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+/* The extension scrolls the editor. Fit the whole form in the capture instead. */
+@media (max-height: 840px) {
+  [data-shot="image"] .shot-editor { width: min(1208px, 100%); zoom: .81; }
+  [data-shot="history"] .shot-editor { zoom: .92; }
+}

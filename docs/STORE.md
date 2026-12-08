@@ -47,6 +47,7 @@ SnapPrompt를 Chrome 웹스토어에 올리는 전체 절차와, 그대로 복�
 
 > 스크린샷 재생성(테마·언어 자유 조합): `design/shots.html`에 `?theme=light|dark&lang=ko|en|ja|zh#<shot>` 파라미터 지원. shot = popup·picker·vars·image·history.
 > ```bash
+> node scripts/sync-shot-data.mjs
 > CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 > for lang in ko en ja zh; do for mode in light dark; do d="docs/store/screens/$lang-$mode"; mkdir -p "$d"
 >   for s in popup picker vars image history; do
