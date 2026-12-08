@@ -773,7 +773,7 @@ function About({ prompts, folders }: { prompts: Prompt[]; folders: Folder[] }) {
       <div class="op-card" style="padding:40px;text-align:center">
         <div style="width:64px;height:64px;border-radius:16px;background:var(--grad-primary);color:#fff;display:grid;place-items:center;margin:0 auto 16px"><Mark big /></div>
         <div style="font-size:var(--text-2xl);font-weight:700">SnapPrompt</div>
-        <div style="color:var(--text-muted);font-size:var(--text-sm)">v1.0.0</div>
+        <div style="color:var(--text-muted);font-size:var(--text-sm)">{`v${chrome.runtime.getManifest().version}`}</div>
         <div style="color:var(--text-secondary);font-size:var(--text-sm);margin-top:12px">{t('opt.about.tagline')}</div>
       </div>
       <div class="op-card" style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px">

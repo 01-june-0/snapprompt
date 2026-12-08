@@ -2,7 +2,14 @@ import { chromium, expect, test, type BrowserContext } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { DIST_PATH } from '../fixtures/extension';
+import { DIST_PATH, test as extensionTest } from '../fixtures/extension';
+
+extensionTest('Options About shows the installed manifest version', async ({ ext }) => {
+  const page = await ext.openExtensionPage('src/options/index.html');
+  const version = await page.evaluate(() => chrome.runtime.getManifest().version);
+  await page.getByRole('button', { name: /^(정보|About|情報|关于)$/ }).click();
+  await expect(page.getByText(`v${version}`, { exact: true })).toBeVisible();
+});
 
 test('Chrome resolves both shortcut descriptions in English', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'snapprompt-manifest-i18n-'));
