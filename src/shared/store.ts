@@ -410,18 +410,28 @@ async function migrateSchema(): Promise<void> {
   }
 }
 
+/* ---------- UI preferences ---------- */
+
+export function getPickerShortcutNudgeDismissed(): Promise<boolean> {
+  return getRaw(STORAGE_KEYS.pickerShortcutNudgeDismissed, false);
+}
+
+export function dismissPickerShortcutNudge(): Promise<void> {
+  return setRaw({ [STORAGE_KEYS.pickerShortcutNudgeDismissed]: true });
+}
+
 /* ---------- onChanged subscription ---------- */
 
 export type StoreListener = () => void;
 
 /** Subscribe to any SnapPrompt data change. Returns an unsubscribe fn. */
-export function subscribe(listener: StoreListener): () => void {
+export function subscribe(listener: StoreListener, key?: typeof STORAGE_KEYS[keyof typeof STORAGE_KEYS]): () => void {
+  const keys: readonly string[] = key ? [key] : Object.values(STORAGE_KEYS);
   const handler = (
     changes: Record<string, chrome.storage.StorageChange>,
     areaName: string,
   ) => {
     if (areaName !== 'local') return;
-    const keys = Object.values(STORAGE_KEYS) as string[];
     if (Object.keys(changes).some((k) => keys.includes(k))) listener();
   };
   chrome.storage.onChanged.addListener(handler);

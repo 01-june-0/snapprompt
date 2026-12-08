@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { updateLibrary, storageErrorKey } from '@shared/store';
 import { buildSamplePrompts } from '@shared/samples';
 import { t } from '@shared/i18n';
-import { useCommands } from './useCommands';
+import { useCommands } from '@shared/useCommands';
 
 export function Onboarding() {
   const [step, setStep] = useState(1);

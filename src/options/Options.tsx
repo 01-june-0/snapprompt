@@ -19,11 +19,13 @@ import { t, dateLocale } from '@shared/i18n';
 import { uuid } from '@shared/id';
 import { PromptOptionsEditor, type ImageOptionsValue } from '@/components/PromptOptionsEditor';
 import { PromptHistory } from '@/components/PromptHistory';
-import { useCommands } from './useCommands';
+import { PickerShortcutNudge } from '@/components/PickerShortcutNudge';
+import { useCommands } from '@shared/useCommands';
 
 type Tab = 'general' | 'stats' | 'history' | 'prompts' | 'folders' | 'tags' | 'backup' | 'shortcuts' | 'data' | 'about';
 
 export function Options() {
+  const commands = useCommands();
   const [tab, setTab] = useState<Tab>('general');
   const [settings, setLocalSettings] = useState<Settings | null>(null);
   const [prompts, setLocalPrompts] = useState<Prompt[]>([]);
@@ -93,6 +95,7 @@ export function Options() {
           <TabBtn id="about" tab={tab} set={setTab} label={t('opt.nav.about')} />
         </nav>
         <div>
+          <PickerShortcutNudge commands={commands} onError={flash} />
           {tab === 'general' && <General settings={settings} patch={patch} folders={folders} addPack={addStarterPack} />}
           {tab === 'stats' && <Stats prompts={prompts} folders={folders} />}
           {tab === 'history' && <History prompts={prompts} flash={flash} />}
@@ -100,7 +103,7 @@ export function Options() {
           {tab === 'folders' && <Folders folders={folders} onChange={(update) => save(setFolders(update))} />}
           {tab === 'tags' && <Tags prompts={prompts} onChange={async (update) => { if (await save(setPrompts(update))) flash(t('opt.tags.toast.cleaned')); }} />}
           {tab === 'backup' && <Backup settings={settings} patch={patch} flash={flash} onRestore={reload} />}
-          {tab === 'shortcuts' && <Shortcuts />}
+          {tab === 'shortcuts' && <Shortcuts commands={commands} />}
           {tab === 'data' && <Data prompts={prompts} folders={folders} flash={flash} onCleared={reload} />}
           {tab === 'about' && <About prompts={prompts} folders={folders} />}
         </div>
@@ -697,8 +700,7 @@ function Backup({ settings, patch, flash, onRestore }: { settings: Settings; pat
 }
 
 /* ---------- Shortcuts ---------- */
-function Shortcuts() {
-  const commands = useCommands();
+function Shortcuts({ commands }: { commands: chrome.commands.Command[] | undefined }) {
   return (
     <>
       <h2 class="op-panel-title">{t('opt.nav.shortcuts')}</h2>
@@ -764,8 +766,34 @@ function Data({ prompts, folders, flash, onCleared }: { prompts: Prompt[]; folde
 }
 
 /* ---------- About ---------- */
+type UpdateCheck = chrome.runtime.RequestUpdateCheckResult | { status: 'checking' | 'unpacked' | 'failed' };
+
 function About({ prompts, folders }: { prompts: Prompt[]; folders: Folder[] }) {
+  const [update, setUpdate] = useState<UpdateCheck>();
+  const checking = update?.status === 'checking';
+  const version = update?.status === 'update_available' ? update.version : undefined;
   const totalUse = prompts.reduce((a, p) => a + p.useCount, 0);
+
+  async function checkForUpdates() {
+    setUpdate({ status: 'checking' });
+    try {
+      // getSelf is available without the management permission.
+      const { installType } = await chrome.management.getSelf();
+      if (installType === 'development') {
+        setUpdate({ status: 'unpacked' });
+        return;
+      }
+      const result = await chrome.runtime.requestUpdateCheck();
+      setUpdate(result.status === 'update_available' && !result.version ? { status: 'failed' } : result);
+    } catch {
+      setUpdate({ status: 'failed' });
+    }
+  }
+
+  function applyUpdate() {
+    if (confirm(t('opt.update.restart'))) chrome.runtime.reload();
+  }
+
   return (
     <>
       <h2 class="op-panel-title">{t('opt.nav.about')}</h2>
@@ -774,6 +802,15 @@ function About({ prompts, folders }: { prompts: Prompt[]; folders: Folder[] }) {
         <div style="width:64px;height:64px;border-radius:16px;background:var(--grad-primary);color:#fff;display:grid;place-items:center;margin:0 auto 16px"><Mark big /></div>
         <div style="font-size:var(--text-2xl);font-weight:700">SnapPrompt</div>
         <div style="color:var(--text-muted);font-size:var(--text-sm)">{`v${chrome.runtime.getManifest().version}`}</div>
+        <div class="op-update">
+          <button class="op-btn secondary sm" type="button" disabled={checking} onClick={checkForUpdates}>
+            {t('opt.update.check')}
+          </button>
+          <div role="status">
+            {update && t(`opt.update.${update.status}`, version ? [version] : undefined)}
+          </div>
+          {version && <button class="op-btn primary sm" type="button" onClick={applyUpdate}>{t('opt.update.apply')}</button>}
+        </div>
         <div style="color:var(--text-secondary);font-size:var(--text-sm);margin-top:12px">{t('opt.about.tagline')}</div>
       </div>
       <div class="op-card" style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px">

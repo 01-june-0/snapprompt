@@ -4,16 +4,17 @@ export function useCommands() {
   const [commands, setCommands] = useState<chrome.commands.Command[]>();
 
   useEffect(() => {
-    let active = true;
+    let request = 0;
     async function refresh() {
-      const commands = await chrome.commands.getAll();
-      if (active) setCommands(commands);
+      const current = ++request;
+      const commands = await chrome.commands.getAll().catch(() => undefined);
+      if (current === request) setCommands(commands);
     }
 
     void refresh();
     window.addEventListener('focus', refresh);
     return () => {
-      active = false;
+      request++;
       window.removeEventListener('focus', refresh);
     };
   }, []);

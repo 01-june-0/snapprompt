@@ -197,6 +197,7 @@ export const STORAGE_KEYS = {
   settings: 'snapprompt:settings',
   snapshots: 'snapprompt:snapshots',
   insertions: 'snapprompt:insertions',
+  pickerShortcutNudgeDismissed: 'snapprompt:pickerShortcutNudgeDismissed',
   meta: 'snapprompt:meta',
 } as const;
 

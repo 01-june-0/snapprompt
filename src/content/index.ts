@@ -33,11 +33,8 @@ function applyOverlayTheme(host: HTMLElement) {
   stopWatchingTheme = watchSystemTheme(theme, host);
 }
 
-function mount(): ShadowRoot {
-  let host = document.getElementById(HOST_ID);
-  if (host) return (host as HTMLElement).shadowRoot!;
-
-  host = document.createElement('div');
+function mount() {
+  const host = document.createElement('div');
   host.id = HOST_ID;
   host.style.cssText = 'all: initial; position: fixed; z-index: 2147483647;';
   document.documentElement.appendChild(host);
@@ -55,7 +52,6 @@ function mount(): ShadowRoot {
   applyOverlayTheme(host);
 
   render(h(ContentApp, null), mountPoint);
-  return shadow;
 }
 
 // mount lazily on first trigger to avoid touching every page eagerly
@@ -109,6 +105,9 @@ async function refreshSettings() {
 }
 
 function initialize() {
+  // A reload invalidates the old script but leaves its Shadow DOM host in the tab.
+  document.getElementById(HOST_ID)?.remove();
+
   // Track the last-focused editable even after the popup steals focus.
   startFocusTracking();
 

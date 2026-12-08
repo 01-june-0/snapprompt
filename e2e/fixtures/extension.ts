@@ -31,8 +31,9 @@ export interface ExtensionHelpers {
   waitForOnboardingPage: () => Promise<Page>;
 }
 
-export const test = base.extend<{ ext: ExtensionHelpers }>({
-  ext: async ({}, use) => {
+export const test = base.extend<{ ext: ExtensionHelpers; reloadableExtension: boolean }>({
+  reloadableExtension: [false, { option: true }],
+  ext: async ({ reloadableExtension }, use) => {
     if (!fs.existsSync(path.join(DIST_PATH, 'manifest.json'))) {
       throw new Error(`Extension dist/ not built at ${DIST_PATH}. Run "npm run build" first.`);
     }
@@ -41,12 +42,26 @@ export const test = base.extend<{ ext: ExtensionHelpers }>({
     const context = await chromium.launchPersistentContext(userDataDir, {
       channel: 'chromium',
       headless: process.env.PW_HEADLESS !== 'false',
-      args: [
-        `--disable-extensions-except=${DIST_PATH}`,
-        `--load-extension=${DIST_PATH}`,
-      ],
+      ignoreDefaultArgs: reloadableExtension ? ['--disable-extensions'] : undefined,
+      args: reloadableExtension
+        ? ['--enable-unsafe-extension-debugging']
+        : [`--disable-extensions-except=${DIST_PATH}`, `--load-extension=${DIST_PATH}`],
       acceptDownloads: true,
     });
+
+    if (reloadableExtension) {
+      // A reload rechecks Chromium's developer-mode requirement for unpacked extensions.
+      const manager = await context.newPage();
+      await manager.goto('chrome://extensions');
+      await manager.locator('#devMode').click();
+      await manager.close();
+      const session = await context.browser()!.newBrowserCDPSession();
+      try {
+        await session.send('Extensions.loadUnpacked', { path: DIST_PATH });
+      } finally {
+        await session.detach();
+      }
+    }
 
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 

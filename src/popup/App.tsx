@@ -10,12 +10,14 @@ import { assemblePrompt, isGenerative, variableSource } from '@shared/assemble';
 import { mergePromptEdit, promptDraft, promptEdits } from '@shared/prompt-edit';
 import { PromptOptionsEditor, type ImageOptionsValue } from '@/components/PromptOptionsEditor';
 import { PromptHistory } from '@/components/PromptHistory';
+import { PickerShortcutNudge } from '@/components/PickerShortcutNudge';
 import { sendToBackground } from '@shared/messaging';
 import { flattenTree, selfAndDescendants, countInFolder } from '@shared/folders';
 import { renderMarkdown } from '@shared/markdown';
 import { firstLine } from '@shared/text';
 import { t } from '@shared/i18n';
 import { uuid } from '@shared/id';
+import { useCommands } from '@shared/useCommands';
 
 type Screen = { kind: 'list' } | { kind: 'edit'; prompt: Prompt; isNew: boolean };
 type FolderFilter = 'all' | 'none' | string;
@@ -25,6 +27,7 @@ const CUR_MODE: 'default' | 'window' | 'panel' =
   VIEW_MODE === 'window' || VIEW_MODE === 'panel' ? VIEW_MODE : 'default';
 
 export function App() {
+  const commands = useCommands();
   const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [query, setQuery] = useState('');
@@ -234,6 +237,8 @@ export function App() {
           <button class="pp-icon-btn" title={t('common.settings')} onClick={() => sendToBackground({ type: 'OPEN_OPTIONS' })}><GearIcon /></button>
         </div>
       </header>
+
+      <PickerShortcutNudge commands={commands} onError={flash} />
 
       <div class="pp-toolbar">
         <div class="pp-search">

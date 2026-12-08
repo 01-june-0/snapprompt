@@ -16,6 +16,7 @@ body {
 
 .op-layout { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px;
   display: grid; grid-template-columns: 200px 1fr; gap: 32px; align-items: start; }
+.op-layout .picker-shortcut-nudge { margin-bottom: 16px; }
 
 .op-nav { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 2px;
   background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl);
@@ -66,6 +67,9 @@ body {
 .op-btn.danger { background: var(--danger-500); color: #fff; }
 .op-btn.danger:hover { background: var(--danger-700); }
 .op-btn.sm { height: 30px; padding: 0 12px; font-size: var(--text-xs); }
+.op-update { margin-top: 12px; color: var(--text-secondary); font-size: var(--text-sm); }
+.op-update [role="status"]:not(:empty), .op-update .primary { margin-top: 8px; }
+.op-update button:disabled { opacity: .65; cursor: default; }
 
 .op-list { display: flex; flex-direction: column; }
 .op-row { display: flex; align-items: center; gap: 12px; padding: 12px 20px; }
