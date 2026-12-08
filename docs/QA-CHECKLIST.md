@@ -14,7 +14,7 @@
 | 테스터 | |
 | Chrome 버전 | (예: `Chrome 136.0.xxxx.xx (arm64)`) |
 | OS / 버전 | (예: `macOS 15.x` / `Windows 11 24H2`) |
-| 테스트 빌드 / 커밋 SHA | (예: `v1.0.0` / `dcf0aa0`) |
+| 테스트 빌드 / 커밋 SHA | (예: `v1.1.0` / 테스트한 커밋의 SHA) |
 
 ---
 
@@ -28,12 +28,12 @@
   2. **압축해제된 확장 프로그램을 로드합니다** 클릭 → 프로젝트의 `dist/` 디렉터리를 선택한다.
   3. 설치 직후 브라우저 탭 변화와 `chrome://extensions` 카드의 오류 배지 여부를 확인한다.
 - **기대 결과**:
-  - 확장 프로그램이 오류 없이 로드되고, `SnapPrompt` 버전(`package.json` 기준 `1.0.0`)이 표시된다.
+  - 확장 프로그램이 오류 없이 로드되고, `SnapPrompt` 버전(`package.json` 기준 `1.1.0`)이 표시된다.
   - 첫 설치(`details.reason === 'install'`) 직후 온보딩 페이지(`src/options/index.html#onboarding`)가 새 탭으로 자동 열린다.
 
 ### 1.2 패키징된 ZIP(`npm run package`) 검증 및 설치
 - [ ] Pass / [ ] Fail
-- **사전 조건**: 터미널에서 `npm run package` 실행 완료 (`release/snapprompt-<version>.zip` 생성, 예: `release/snapprompt-1.0.0.zip`).
+- **사전 조건**: 터미널에서 `npm run package` 실행 완료 (`release/snapprompt-<version>.zip` 생성, 예: `release/snapprompt-1.1.0.zip`).
 - **테스트 단계**:
   1. `npm run package` 출력에서 `[audit] PASS`와 `0 .map files`, `host_perms: none` 로그를 확인한다.
   2. 생성된 `release/snapprompt-<version>.zip`을 임시 디렉터리에 압축 해제해 루트에 `manifest.json`이 바로 위치하는지 확인한다.

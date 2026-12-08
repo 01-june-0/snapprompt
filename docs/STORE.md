@@ -8,7 +8,7 @@ SnapPrompt를 Chrome 웹스토어에 올리는 전체 절차와, 그대로 복�
 
 | 항목 | 위치 / 값 |
 | --- | --- |
-| 업로드 패키지 | `snapprompt-1.0.0.zip` (프로젝트 루트, `dist/`를 압축한 것) |
+| 업로드 패키지 | `release/snapprompt-1.1.0.zip` (`npm run package`로 생성) |
 | 스토어 아이콘 128×128 | `docs/store/store-icon-128.png` (PNG, 둥근 모서리) |
 | 스토어 스크린샷 1280×800 | `docs/store/screens/<lang-mode>/` — 4개국어 × 라이트/다크 = 8세트, 각 5장 (popup·picker·vars·image·history). 세트: `ko/en/ja/zh` × `light/dark` |
 | 작은 프로모 타일 440×280 | `docs/store/promo-small-440x280.jpg` (JPEG, 알파 없음) |
@@ -17,8 +17,9 @@ SnapPrompt를 Chrome 웹스토어에 올리는 전체 절차와, 그대로 복�
 
 > 그래픽은 `design/promo.html`(아이콘·프로모 타일) + `design/shots.html`(스크린샷)을 헤드리스 Chrome으로 렌더해 생성. 다시 만들려면 각 파일의 캡처 명령 참고.
 
-> 패키지를 다시 만들려면: `npm run build` 후
-> `cd dist && zip -rq ../snapprompt-<버전>.zip . -x "*.map"`
+> 프로젝트 루트에서 `npm ci` 후 `npm run package`를 실행합니다. 소스맵 없는 프로덕션 빌드를 `release/snapprompt-<version>.zip`으로 만들고, ZIP 내부의 매니페스트를 검사합니다. `[audit] PASS`를 확인하세요.
+>
+> 프로젝트 루트에 남아 있는 예전 `snapprompt-1.0.0.zip`은 더 이상 쓰지 않는 패키지입니다. 업로드하지 마세요.
 
 ---
 
@@ -27,7 +28,7 @@ SnapPrompt를 Chrome 웹스토어에 올리는 전체 절차와, 그대로 복�
 2. **일회성 등록비 $5** 결제 + 2단계 인증 활성화.
 
 ## 2. 새 항목 만들기 + 업로드
-1. 콘솔 → **새 항목(New item)** → `snapprompt-1.0.0.zip` 업로드.
+1. 최초 등록 시 콘솔 → **새 항목(New item)** → 0절에서 만든 `release/snapprompt-1.1.0.zip` 업로드. 기존 SnapPrompt 항목은 7절을 따릅니다.
 2. 업로드되면 "스토어 등록정보 / 개인정보 보호 / 배포" 탭이 열립니다.
 
 ## 3. 스토어 등록정보 입력
@@ -59,13 +60,14 @@ SnapPrompt를 Chrome 웹스토어에 올리는 전체 절차와, 그대로 복�
   ```
   https://gist.github.com/01-june-0/fbb55ecf763df7ea02af4b364e952f79
   ```
-- 내용을 고치면 Gist도 갱신: `gh gist edit fbb55ecf763df7ea02af4b364e952f79 docs/PRIVACY.md`
+- **v1.1.0 제출 전 메인테이너가 위 공개 Gist 본문을 [갱신된 개인정보 처리방침](PRIVACY.md)으로 수동 교체해야 합니다.** 저장 후 공개 페이지에서 2026-12-08 날짜와 참조 이미지 미리보기 안내를 확인하세요.
 
 ## 4. 개인정보 보호(Privacy practices) 탭 — 심사 핵심
-- **단일 목적(Single purpose)**: 아래 "단일 목적 문구" 붙여넣기
-- **권한 사유**: 각 권한마다 아래 "권한별 사유" 입력 (광범위 호스트 권한은 제거됨 — 최소 권한 구성)
+- **단일 목적(Single purpose)**: 아래 "전용 목적 설명" 붙여넣기
+- **권한 사유**: 선언된 권한 5개에는 아래 "권한별 사유"를, 사이트 접근 설명에는 "호스트 권한 사용 근거"를 사용
 - **원격 코드 사용**: **아니오** (모든 코드가 패키지에 포함)
-- **데이터 사용 공개**: "수집/전송 안 함" 체크, 판매·제3자 제공 없음
+- **데이터 사용 공개**: 웹사이트 콘텐츠(선택해 저장한 텍스트), 웹 기록(저장 출처 URL 및 삽입한 사이트의 호스트), 프롬프트와 변수 값의 로컬 처리를 공개합니다. 데이터 유형과 제한적 사용 확인 항목을 이 동작에 맞춰 작성합니다. 이 데이터는 `chrome.storage.local`에 저장되며 분석·추적·판매·개발자 서버 전송에 쓰이지 않습니다.
+- **외부 이미지 및 백업**: 참조 이미지 미리보기는 사용자가 입력하거나 가져온 이미지 URL에 브라우저 요청을 보낼 수 있습니다. JSON 백업은 사용자 요청 시 로컬 파일로 다운로드합니다. 공개 개인정보 처리방침에도 이 두 동작을 명시합니다.
 
 ## 5. 배포(Distribution) 설정 → 비공개
 - 공개 범위(Visibility)를 **공개 안 함(Unlisted)** 으로 선택
@@ -79,9 +81,23 @@ SnapPrompt를 Chrome 웹스토어에 올리는 전체 절차와, 그대로 복�
 - 승인되면 항목 URL이 활성화 → 테스터에게 그 **링크 공유** → 각자 "Chrome에 추가".
 
 ## 7. 업데이트 배포
-1. 코드 수정 후 `package.json`의 `version` 올리기 (예: `1.0.0` → `1.0.1`).
-2. `npm run build` → 새 zip 생성 → 콘솔에서 같은 항목에 **패키지 새 버전 업로드** → 제출.
-3. 사용자는 Chrome이 백그라운드에서 **자동 업데이트**. 기존 프롬프트는 그대로 유지됨(같은 항목 ID).
+1. `npm ci`와 `npm run package` 실행 후 `[audit] PASS`와 버전 `1.1.0`을 확인합니다.
+2. 개발자 대시보드에서 **기존 SnapPrompt 항목**을 엽니다. **패키지(Package) → 새 패키지 업로드(Upload New Package)**에서 `release/snapprompt-1.1.0.zip`을 선택하고 표시된 버전이 `1.1.0`인지 확인합니다.
+3. 스토어 등록정보와 개인정보 보호 답변을 아래 문구로 갱신합니다. 3절의 공개 Gist를 갱신한 뒤 심사 참고란(테스트 안내 탭의 추가 안내)에 아래 영어 블록을 붙여넣고 변경사항을 저장합니다.
+4. 기존 공개 범위를 확인하고 **검토를 위해 제출(Submit for review)**을 선택합니다. 업데이트가 게시되면 Chrome이 같은 항목 ID로 자동 업데이트하며 기존 로컬 프롬프트를 유지합니다.
+
+### 심사 참고 문구 (Notes to reviewer)
+
+```
+Since the previous submission, SnapPrompt 1.1.0 has removed web_accessible_resources and bundled the content script as one standalone file (src/content/index.js). Chrome loads it automatically only on the LLM sites listed in content_scripts.matches. On other supported pages, SnapPrompt uses the same file on demand with activeTab and scripting after a shortcut, context-menu action, or toolbar-initiated insertion. No remote code is executed.
+
+Suggested defaults are Alt+Shift+U to open the picker and Alt+Shift+S to save selected text (Option+Shift+U and Option+Shift+S on macOS). No account is required.
+
+1. On a standard web page with a text field, select some plain text. Press Alt+Shift+S or right-click and choose “Save to SnapPrompt.” Confirm the selection in the save dialog, then save it.
+2. Focus a text field on that page and press Alt+Shift+U. Choose the saved prompt and confirm it is inserted. This also works on supported pages outside the listed LLM sites. Chrome blocks injection on pages such as chrome:// pages and the Chrome Web Store.
+3. Focus the text field again, click the SnapPrompt toolbar icon to open the default popup, and click Insert on the saved prompt.
+4. Open Options → Shortcuts to see the actual bindings. If a suggested key is unavailable or differs on this profile, use chrome://extensions/shortcuts to assign or change it.
+```
 
 ---
 
@@ -102,27 +118,28 @@ SnapPrompt
 
 **한국어**
 ```
-웹서핑 중 발견한 LLM 프롬프트를 저장하고, 어떤 입력창에서든 단축키로 꺼내 변수까지 채워 삽입하는 프롬프트 매니저. 모든 데이터는 로컬 저장.
+웹서핑 중 발견한 LLM 프롬프트를 저장하고, 단축키로 꺼내 변수까지 채워 웹 입력창에 삽입하는 프롬프트 매니저. 프롬프트는 로컬 저장.
 ```
 
 **English**
 ```
-Save LLM prompts and pull them into any text field with a shortcut — fill the variables, then insert. All data stays local.
+Save LLM prompts locally, then use a shortcut to find them, fill in variables, and insert them into web forms.
 ```
 
 ### 자세한 설명 (Detailed description)
 
 **한국어**
 ```
-SnapPrompt는 흩어진 LLM 프롬프트를 한곳에 모으고, 필요할 때 어디서든 바로 꺼내 쓰게 해주는 프롬프트 매니저입니다. 모든 데이터는 외부 서버 없이 브라우저에만 저장됩니다.
+SnapPrompt는 흩어진 LLM 프롬프트를 한곳에 모으고, 필요할 때 바로 꺼내 쓰게 해주는 프롬프트 매니저입니다. 프롬프트 라이브러리는 브라우저에 로컬 저장됩니다. 확장 프로그램 UI는 한국어·영어·일본어·중국어를 지원합니다.
 
 ■ 저장
-· 웹페이지에서 텍스트 선택 → 우클릭 또는 단축키로 즉시 저장
+· 웹페이지에서 텍스트 선택 → 우클릭 메뉴에서 저장 또는 Alt+Shift+S (macOS ⌥⇧S)
 · 본문에서 변수를 자동 추출, 비슷한 프롬프트는 중복 경고
 
 ■ 꺼내쓰기
-· ChatGPT·Claude·Gemini 등 어떤 입력창에서든 단축키로 검색 피커 호출
-· 선택하면 현재 입력창에 자동 삽입 (안 되는 페이지는 클립보드 복사로 대체)
+· ChatGPT·Claude·Gemini 등 지원되는 웹페이지 입력창에서 Alt+Shift+U (macOS ⌥⇧U)로 검색 피커 열기
+· 프롬프트를 골라 입력창에 삽입. 툴바 팝업에서 삽입할 수 없으면 클립보드 복사를 시도
+· 실제 등록된 키는 옵션 → 단축키에서 확인하고 chrome://extensions/shortcuts에서 변경
 
 ■ 변수 템플릿 (8가지 타입 + 조건부 블록)
 · {{변수}} · {{변수|기본값}} · 드롭다운 · 날짜 · 숫자 · 컬러 · 토글 · 코드 블록
@@ -140,24 +157,26 @@ SnapPrompt는 흩어진 LLM 프롬프트를 한곳에 모으고, 필요할 때 �
 · 툴바 팝업 · 분리된 창 · 사이드 패널 (마지막 형태 기억)
 
 ■ 프라이버시
-· 모든 데이터는 브라우저에 로컬 저장. 수집·전송·추적 없음. JSON 백업/복원과 자동 스냅샷 지원.
+· 프롬프트·설정·기록은 로컬 저장. 분석 도구나 추적기 없이 JSON 백업/복원과 자동 스냅샷을 지원합니다.
+· 참조 이미지를 미리 볼 때 브라우저가 사용자가 지정한 URL에서 이미지를 불러올 수 있습니다.
 
 ■ 설치 안내
-· 설치 시 Chrome이 "ChatGPT·Claude·Gemini 등 여러 사이트에서 데이터 읽기/변경" 권한 동의를 요청합니다 — 해당 LLM 사이트 입력창에 프롬프트를 넣기 위한 것이며, 페이지 내용을 외부로 보내지 않습니다(모든 데이터 로컬 저장).
+· Chrome은 ChatGPT·Claude·Gemini 등 지정된 LLM 사이트에 대한 읽기 및 변경 권한을 안내합니다. 이 접근은 프롬프트 삽입, 선택 텍스트 저장, 페이지 내 피커 버튼을 지원합니다.
 · "확장 프로그램 추가"를 눌러 설치하세요. 만약 확장이 '꺼짐'으로 보이면 확장 관리 화면에서 "켜기"를 눌러 활성화하면 됩니다.
 ```
 
 **English**
 ```
-SnapPrompt brings your scattered LLM prompts into one place and lets you pull them up anywhere you need them. All data is stored only in your browser — no external servers.
+SnapPrompt brings your scattered LLM prompts into one place and lets you pull them up when you need them. Your prompt library is stored locally in your browser. The extension UI is available in Korean, English, Japanese, and Simplified Chinese.
 
 ■ Save
-· Select text on any page → right-click or shortcut to save instantly
+· Select text on a supported web page → use the right-click save menu or Alt+Shift+S (Option+Shift+S on macOS)
 · Variables are auto-detected; near-duplicate prompts trigger a warning
 
 ■ Recall
-· Open a search picker with a shortcut in any input — ChatGPT, Claude, Gemini, and more
-· Pick one and it's inserted into the focused field (falls back to clipboard copy on restricted pages)
+· Press Alt+Shift+U (Option+Shift+U on macOS) to open the search picker on supported pages, including ChatGPT, Claude, and Gemini
+· Pick a prompt to insert it into the focused field. The toolbar popup can try copying to the clipboard if insertion is unavailable
+· See active bindings in Options → Shortcuts and change them at chrome://extensions/shortcuts
 
 ■ Variable templates (8 types + conditional blocks)
 · {{name}} · {{name|default}} · dropdown · date · number · color · toggle · code block
@@ -175,55 +194,73 @@ SnapPrompt brings your scattered LLM prompts into one place and lets you pull th
 · Toolbar popup · detached window · side panel (remembers your last one)
 
 ■ Privacy
-· All data stays local in your browser. No collection, transmission, or tracking. JSON backup/restore and automatic snapshots included.
+· Prompts, settings, and usage history stay local. JSON backup/restore and automatic snapshots are available. No analytics or trackers.
+· For reference image previews, your browser can load the image from the URL you provide.
 
 ■ Install note
-· On install, Chrome asks to allow "read and change data" on ChatGPT, Claude, Gemini and other LLM sites — this is only to insert prompts into those input fields; no page content is sent anywhere (all data stays local).
+· Chrome shows read and change access for listed LLM sites such as ChatGPT, Claude, and Gemini. This access supports prompt insertion, saving selected text, and the in-page picker button.
 · Click "Add extension" to install. If the extension shows as off, open the extensions page and click "Enable" / turn the toggle on.
 ```
 
 ### 전용 목적 설명 (Single purpose)
-```
-LLM 프롬프트를 저장하고, 어떤 웹페이지의 입력창에서든 단축키로 검색해 꺼내 삽입하는 프롬프트 매니저입니다.
-```
-
-### 권한별 사유 (Permission justification)
-> ⚠️ v1.0.0에서 **광범위 호스트 권한을 모두 제거**하고 권한을 최소화했습니다. `<all_urls>`도, 광범위 `optional_host_permissions(*://*/*)`도 없습니다. 콘텐츠 스크립트는 잘 알려진 LLM 사이트(아래 named matches)에만 정적으로 동작하며, 그 외 사이트에서는 사용자가 우클릭/단축키로 직접 호출한 순간에만 `activeTab`으로 현재 탭에 한 번 주입됩니다.
->
-> 호스트 권한(콘텐츠 스크립트 matches)은 아래 LLM 사이트로 한정됩니다: chatgpt.com, chat.openai.com, claude.ai, gemini.google.com, aistudio.google.com, perplexity.ai, copilot.microsoft.com, chat.deepseek.com, grok.com, poe.com, chat.mistral.ai
-```
-storage: 사용자가 만든 프롬프트·폴더·태그·설정·사용 기록을 브라우저에 로컬 저장합니다. (외부 전송 없음)
-
-activeTab: 사용자가 단축키나 우클릭으로 직접 호출했을 때, 현재 탭에 한해 프롬프트 피커를 열거나 선택 텍스트를 저장/삽입하기 위해 사용합니다. 위 LLM 사이트 외의 페이지에서도 이 사용자 제스처가 있을 때만 동작합니다.
-
-scripting: 단축키/우클릭으로 호출한 현재 탭(activeTab)에 한해, 피커·저장 UI 콘텐츠 스크립트를 그 시점에 1회 주입하기 위해 사용합니다. (백그라운드에서 자동으로 임의 사이트에 주입하지 않습니다.)
-
-contextMenus: 웹페이지에서 선택한 텍스트를 우클릭으로 프롬프트로 저장하거나, 우클릭 메뉴로 피커를 여는 데 사용합니다.
-
-sidePanel: 프롬프트 목록을 브라우저 사이드 패널에 도킹해 띄우는 보기 모드를 제공합니다.
-
-원격 코드: 사용하지 않습니다. 모든 코드는 패키지에 포함되어 있습니다.
-
-데이터 사용: 어떤 사용자 데이터도 수집·전송·판매하지 않습니다. 전부 로컬에만 저장됩니다.
-```
-
-### 호스트 권한 사용 근거 (Host permission justification)
-> 대시보드 → "개인정보 보호" → "권한 요청 이유" → **호스트 권한 사용 근거** 칸에 붙여넣기. (호스트 권한 = `content_scripts`의 일치 패턴)
 
 **한국어**
 ```
-이 확장 프로그램의 호스트 권한은 콘텐츠 스크립트의 일치 패턴(content_scripts matches)이며, 잘 알려진 LLM 채팅 사이트로만 한정됩니다: chatgpt.com, chat.openai.com, claude.ai, gemini.google.com, aistudio.google.com, perplexity.ai, copilot.microsoft.com, chat.deepseek.com, grok.com, poe.com, chat.mistral.ai
-
-이 확장의 단일 목적(저장한 LLM 프롬프트를 입력창에 꺼내 삽입하고, 선택한 텍스트를 프롬프트로 저장)을 수행하려면 위 사이트의 입력 영역에 콘텐츠 스크립트로 접근해야 합니다. 페이지 내용을 외부로 전송하지 않으며, 모든 데이터는 브라우저 로컬(chrome.storage.local)에만 저장됩니다.
-
-광범위 호스트 권한(<all_urls>)이나 optional 호스트 권한은 요청하지 않습니다. 위 목록 외의 사이트에서는 사용자가 우클릭 메뉴나 단축키로 직접 호출한 그 순간에만 activeTab 권한으로 현재 탭에 1회 주입되어 동작하며, 백그라운드에서 자동·상시로 접근하지 않습니다.
+LLM 프롬프트를 로컬에 저장·관리하고, 검색한 프롬프트를 지원되는 웹페이지의 입력창에 삽입하는 확장 프로그램입니다.
 ```
 
 **English**
 ```
-The host permissions are the content_scripts match patterns, limited to well-known LLM chat sites: chatgpt.com, chat.openai.com, claude.ai, gemini.google.com, aistudio.google.com, perplexity.ai, copilot.microsoft.com, chat.deepseek.com, grok.com, poe.com, chat.mistral.ai
+SnapPrompt saves and organizes LLM prompts locally so users can find and insert them into text fields on supported web pages.
+```
 
-The extension's single purpose — inserting your saved prompts into the chat input and saving selected text as a prompt — requires a content script on these sites' input areas. No page content is transmitted; all data stays local (chrome.storage.local).
+### 권한별 사유 (Permission justification)
 
-No broad host permission (<all_urls>) or optional host permission is requested. On any other site, the script is injected once into the current tab only when you explicitly invoke it via the right-click menu or keyboard shortcut (activeTab), never automatically.
+> `permissions`에 선언된 권한은 아래 5개입니다. 사이트 접근은 다음 절의 `content_scripts.matches`와 사용자 호출 시의 `activeTab`으로 설명합니다.
+
+**한국어**
+```
+storage: 프롬프트 라이브러리, 폴더, 태그, 설정, 사용 기록과 로컬 스냅샷을 chrome.storage.local에 저장합니다.
+
+contextMenus: 선택한 텍스트를 프롬프트로 저장하거나 현재 페이지에서 피커를 여는 우클릭 메뉴를 제공합니다.
+
+activeTab: 사용자가 단축키나 우클릭 메뉴를 사용하거나 툴바에서 삽입을 요청할 때 현재 탭에 일시적으로 접근합니다. 이 접근으로 피커를 열고, 선택 텍스트를 저장하거나, 포커스된 입력창에 프롬프트를 삽입합니다.
+
+scripting: 사용자가 기능을 호출한 탭에 콘텐츠 스크립트가 아직 실행 중이지 않으면, 필요한 시점에 패키지에 포함된 단일 파일을 주입합니다.
+
+sidePanel: Chrome 사이드 패널에서 프롬프트를 검색하고 삽입할 수 있도록 라이브러리를 표시합니다.
+```
+
+**English**
+```
+storage: Stores the prompt library, folders, tags, settings, usage history, and local snapshots in chrome.storage.local.
+
+contextMenus: Provides right-click actions to save selected text as a prompt or open the picker on the current page.
+
+activeTab: Provides temporary access to the current tab when the user invokes a shortcut, uses a context menu, or requests insertion from the toolbar. This lets SnapPrompt open the picker, save selected text, or insert a prompt into the focused field.
+
+scripting: Injects the single packaged content script on demand into the tab where the user invokes SnapPrompt if the script is not already running.
+
+sidePanel: Displays the library in Chrome's side panel so users can find and insert prompts.
+```
+
+### 호스트 권한 사용 근거 (Host permission justification)
+> 대시보드 → "개인정보 보호" → "권한 요청 이유" → **호스트 권한 사용 근거** 칸에 붙여넣습니다. 이 항목은 `content_scripts.matches`에 선언된 사이트 접근을 설명합니다.
+
+**한국어**
+```
+콘텐츠 스크립트는 지정된 LLM 호스트에서만 자동 실행됩니다. 매니페스트에는 HTTPS 패턴 12개가 있습니다. chatgpt.com, chat.openai.com, claude.ai, gemini.google.com, aistudio.google.com, perplexity.ai 및 www.perplexity.ai, copilot.microsoft.com, chat.deepseek.com, grok.com, poe.com, chat.mistral.ai.
+
+이 사이트에 대한 접근은 페이지 내 피커 버튼을 표시하고, 사용자가 저장할 텍스트를 읽고, 포커스된 입력창에 프롬프트를 삽입하는 데 사용합니다. 프롬프트 라이브러리와 관련 기록은 chrome.storage.local에 저장합니다.
+
+매니페스트에는 별도 host_permissions 선언이 없습니다. 목록 외의 지원되는 사이트에서는 사용자가 단축키, 우클릭 메뉴, 툴바 삽입으로 기능을 호출할 때 activeTab을 통해 현재 탭에 일시적으로 접근하고, 필요한 경우에만 같은 패키지 파일을 주입합니다.
+```
+
+**English**
+```
+The content script runs automatically only on the listed LLM hosts. The manifest has 12 HTTPS match patterns covering chatgpt.com, chat.openai.com, claude.ai, gemini.google.com, aistudio.google.com, perplexity.ai and www.perplexity.ai, copilot.microsoft.com, chat.deepseek.com, grok.com, poe.com, and chat.mistral.ai.
+
+Access to these sites supports the in-page picker button, reading selected text when the user saves it, and inserting prompts into the focused text field. The library and its usage history are stored in chrome.storage.local.
+
+The manifest has no separate host_permissions declaration. On other supported sites, a shortcut, context-menu action, or toolbar-initiated insertion uses activeTab for temporary access to the current tab. SnapPrompt injects the same packaged script only if needed.
 ```
